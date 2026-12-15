@@ -90,4 +90,4 @@ Handler tests do not require the `mcp` package. With the SDK installed, an optio
 
 ## Out of scope (this item)
 
-Semantic conversational memory redesign, FastAPI rewrite, HITL approval flows, authentication and Kannada localisation.
+HITL approval flows, authentication and Kannada localisation. FastAPI OpenAPI is a separate process — see [V2_FASTAPI.md](V2_FASTAPI.md).

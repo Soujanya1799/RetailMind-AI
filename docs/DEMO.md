@@ -19,6 +19,16 @@ Use a clean browser profile. Start the app, open the dashboard and check /health
 
 Open a terminal in the project environment and run `python smoke.py` while the server is running. Then show tests/test_conversation.py for independent SQL checks, tests/test_team.py for the withheld-report path, and evaluate.py for the reference aggregation.
 
+## V2 FastAPI OpenAPI (optional add-on)
+
+1. `python api.py` (UI can stay on `python app.py` in another terminal).
+2. Open http://127.0.0.1:8766/docs — show tagged routes (health, ask, dataset, connections, rag, memory).
+3. Try `GET /health`, then `POST /connections/ask` with `{"id":"uci","q":"Top 3 Country by sum of Quantity","model":""}`.
+4. Confirm http://127.0.0.1:8765 still serves the browser UI.
+5. Details: [V2_FASTAPI.md](V2_FASTAPI.md).
+
+Say: “Same validated analytics modules, now with interactive OpenAPI — the dashboard server is unchanged.”
+
 ## V2 Semantic memory (optional add-on)
 
 1. Open Overview and ask `Monthly orders in Germany` (Offline rules).

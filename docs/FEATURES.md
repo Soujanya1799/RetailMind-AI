@@ -1,3 +1,7 @@
+# RetailMind | Version 2 • FastAPI OpenAPI backend (item 7)
+
+Run `python api.py` (dependencies via `api-requirements.txt`, included from `requirements.txt`). Interactive Swagger at `:8766/docs`; UI stays on `app.py` `:8765`. Exposes health, ask/chat/overview, sandbox dataset, connections, `/rag/*` and memory. HITL, auth and Kannada are out of scope. Details: [V2_FASTAPI.md](V2_FASTAPI.md). Tests: `tests/test_api.py`.
+
 # RetailMind | Version 2 • Semantic long-term memory (item 6)
 
 Open `/memory`. Successful Overview, Dataset SQL and Connections answers are summarised into a local SQLite store with embeddings (hash TF-IDF by default; optional sentence-transformers). New asks retrieve related memories (`recalled`) and list/clear from the UI. Separate from Phase 7 browser follow-ups and Document RAG. Details: [V2_MEMORY.md](V2_MEMORY.md). Tests: `tests/test_memory.py`.

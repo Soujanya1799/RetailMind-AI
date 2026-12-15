@@ -45,6 +45,8 @@ flowchart TD
 
 Version 2 Dataset SQL (`sandbox.py`, `/dataset`) reuses the plan → validate → parameterised SQL pattern on an uploaded schema. It does not modify `retail.db`. See [V2_DATASET_SQL.md](V2_DATASET_SQL.md).
 
+Version 2 FastAPI (`api.py`, default port 8766) exposes the same analytics modules through OpenAPI while `app.py` keeps serving the browser UI on 8765. See [V2_FASTAPI.md](V2_FASTAPI.md).
+
 Version 2 semantic memory (`memory.py`, `/memory`) stores compact insights from successful Q&A/SQL answers with local embeddings and retrieves them on later asks. Separate from Document RAG and Phase 7 browser follow-up plans. See [V2_MEMORY.md](V2_MEMORY.md).
 
 Version 2 Connections (`connections.py`, `/connections`) registers SQLite and MSSQL targets with secrets via `.env` / `password_env`. See [V2_CONNECTIONS.md](V2_CONNECTIONS.md).

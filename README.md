@@ -50,6 +50,7 @@ Open **EDA & investigations** to compare October and November 2011. Gross sales 
 | Documents (V2) | Upload PDF/TXT/MD → local vector store → ask with citations | Separate from SQL analytics; offline extractive + optional Ollama |
 | Memory (V2) | Embed past Q&A/SQL insights in local SQLite; retrieve on ask | Separate from browser follow-ups and Document RAG |
 | MCP server (V2) | Local stdio MCP tools for schema, Text-to-SQL, RAG | Optional `mcp` SDK; HTTP UI paths unchanged |
+| FastAPI (V2) | OpenAPI routes for health, ask/SQL, dataset, connections, RAG, memory | Parallel to `app.py` UI (ports 8766 / 8765) |
 | Investigations | Sequential LangGraph supervisor, planning, sales, quality, attribution and critic steps | Two complete months, all markets, gross sales |
 | File explorer | Browser-side CSV and first-sheet XLSX aggregation | No LLM access to uploaded files; no server SQL |
 | Predictions | Time-based evaluation, segmentation, risk scoring, anomalies and basket pairs | Precomputed historical scenarios |
@@ -119,6 +120,19 @@ Open [Memory](http://127.0.0.1:8765/memory) after asking a few Overview, Dataset
 
 Details: [docs/V2_MEMORY.md](docs/V2_MEMORY.md). Tests: `tests/test_memory.py`.
 
+## Version 2 — item 7: FastAPI OpenAPI backend
+
+Run a parallel FastAPI process for interactive OpenAPI docs while the browser UI stays on `app.py`:
+
+```bash
+python -m pip install -r requirements.txt
+python api.py
+```
+
+Open [http://127.0.0.1:8766/docs](http://127.0.0.1:8766/docs). Default API port is **8766** (`RETAIL_API_PORT`). UI remains [http://127.0.0.1:8765](http://127.0.0.1:8765). Document RAG on the API uses `/rag/*` so Swagger can own `/docs`.
+
+Details: [docs/V2_FASTAPI.md](docs/V2_FASTAPI.md). Tests: `tests/test_api.py`.
+
 ## What the benchmark showed
 
 | Method | Exact initial plans | Correct final answers | Median seconds |
@@ -145,7 +159,8 @@ The 50-question benchmark and the eight-case comparison are separate. To rerun m
 
 | Location | Purpose |
 | --- | --- |
-| app.py, dashboard.py, analyst.py | HTTP routes, KPIs and validated SQL |
+| app.py, dashboard.py, analyst.py | HTTP UI server, KPIs and validated SQL |
+| api.py, api-requirements.txt | V2 FastAPI OpenAPI backend (uvicorn, port 8766) |
 | sandbox.py, web/dataset.* | V2 arbitrary-dataset load, schema inspect and Text-to-SQL |
 | auto_dashboard.py | V2 upload profiling, KPI/chart inference for `/dataset` |
 | connections.py, web/connections.* | V2 multi-DB registry (SQLite + MSSQL), schema inspect and Text-to-SQL |
