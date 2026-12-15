@@ -1,3 +1,7 @@
+# RetailMind | Version 2 • Semantic long-term memory (item 6)
+
+Open `/memory`. Successful Overview, Dataset SQL and Connections answers are summarised into a local SQLite store with embeddings (hash TF-IDF by default; optional sentence-transformers). New asks retrieve related memories (`recalled`) and list/clear from the UI. Separate from Phase 7 browser follow-ups and Document RAG. Details: [V2_MEMORY.md](V2_MEMORY.md). Tests: `tests/test_memory.py`.
+
 # RetailMind | Version 2 • MCP server (item 5)
 
 Run `python mcp_server.py` (after `pip install -r mcp-requirements.txt`) and point Cursor or Claude Desktop at it via stdio MCP config. Tools wrap connections schema/list, Text-to-SQL (UCI or sandbox), RAG ingest summary / ask, and health. HTTP UI routes stay unchanged. Details: [V2_MCP.md](V2_MCP.md). Tests: `tests/test_mcp.py`.

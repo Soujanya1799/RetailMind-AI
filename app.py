@@ -17,6 +17,7 @@ from team import investigate, MONTHS
 import sandbox
 import connections
 import rag
+import memory
 
 
 def analyse(q):
@@ -162,6 +163,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self.send(json.dumps({"error": str(e)}).encode(), "application/json")
             return self.send(json.dumps(result).encode(), "application/json")
+        if path == "/memory/list":
+            try:
+                result = memory.list_memories()
+            except Exception as e:
+                return self.send(json.dumps({"error": str(e)}).encode(), "application/json")
+            return self.send(json.dumps(result).encode(), "application/json")
         if path.startswith("/connections/") and path != "/connections.js":
             from urllib.parse import unquote, urlsplit
 
@@ -191,6 +198,8 @@ class Handler(BaseHTTPRequestHandler):
             "/connections.js": "connections.js",
             "/docs": "docs.html",
             "/docs.js": "docs.js",
+            "/memory": "memory.html",
+            "/memory.js": "memory.js",
             "/snapshot.json": "snapshot.json",
             "/": "index.html",
             "/research": "research.html",
@@ -272,6 +281,9 @@ class Handler(BaseHTTPRequestHandler):
                         try:
                             os.environ["OLLAMA_MODEL"] = model
                             result = sandbox.ask(payload["token"], payload["q"])
+                            result = memory.enrich_result(
+                                payload["q"], result, source="sandbox"
+                            )
                         finally:
                             if old is None:
                                 os.environ.pop("OLLAMA_MODEL", None)
@@ -316,11 +328,45 @@ class Handler(BaseHTTPRequestHandler):
                         try:
                             os.environ["OLLAMA_MODEL"] = model
                             result = connections.ask(payload["id"], payload["q"])
+                            result = memory.enrich_result(
+                                payload["q"], result, source="connections"
+                            )
                         finally:
                             if old is None:
                                 os.environ.pop("OLLAMA_MODEL", None)
                             else:
                                 os.environ["OLLAMA_MODEL"] = old
+                return self.send(json.dumps(result).encode(), "application/json")
+            if self.path in (
+                "/memory/clear",
+                "/memory/drop",
+                "/memory/search",
+                "/memory/remember",
+            ):
+                length = int(self.headers["Content-Length"])
+                if not 0 < length <= 12288:
+                    raise ValueError("Request body too large.")
+                payload = json.loads(self.rfile.read(length))
+                with query_lock:
+                    if self.path == "/memory/clear" or (
+                        self.path == "/memory/drop" and payload.get("all")
+                    ):
+                        result = memory.clear_all()
+                    elif self.path == "/memory/drop":
+                        result = memory.drop_memory(payload.get("id", ""))
+                    elif self.path == "/memory/search":
+                        result = memory.retrieve(
+                            payload.get("q", ""), top_k=payload.get("top_k")
+                        )
+                    else:
+                        result = memory.remember(
+                            payload.get("q") or payload.get("question", ""),
+                            payload.get("insight", ""),
+                            source=payload.get("source", "manual"),
+                            title=payload.get("title", ""),
+                            scope=payload.get("scope", ""),
+                            preview=payload.get("preview", ""),
+                        )
                 return self.send(json.dumps(result).encode(), "application/json")
             if self.path in ("/docs/ingest", "/docs/ask", "/docs/drop"):
                 length = int(self.headers["Content-Length"])
@@ -382,17 +428,30 @@ class Handler(BaseHTTPRequestHandler):
                             os.environ["OLLAMA_MODEL"] = model
                             from conversation import respond
 
-                            result = (
-                                respond(q, payload.get("memory", {}), analyse)
-                                if self.path == "/chat"
-                                else analyse(q)
-                            )
+                            try:
+                                result = (
+                                    respond(q, payload.get("memory", {}), analyse)
+                                    if self.path == "/chat"
+                                    else analyse(q)
+                                )
+                            except Exception as ask_exc:
+                                # Still attach recalled memories on planner failures.
+                                result = {"error": str(ask_exc)}
+                            if self.path in ("/chat", "/ask"):
+                                result = memory.enrich_result(
+                                    q,
+                                    result,
+                                    source="uci_chat" if self.path == "/chat" else "uci_ask",
+                                )
                         finally:
                             if old is None:
                                 os.environ.pop("OLLAMA_MODEL", None)
                             else:
                                 os.environ["OLLAMA_MODEL"] = old
-            monitor.check_result(result)
+            if isinstance(result, dict) and result.get("error"):
+                monitor.fail(Exception(result["error"]))
+            else:
+                monitor.check_result(result)
         except Exception as e:
             monitor.fail(e)
             result = {"error": str(e)}

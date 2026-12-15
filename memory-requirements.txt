@@ -1,0 +1,3 @@
+# Optional quality upgrades for V2 semantic memory (item 6).
+# Hash TF-IDF embeddings work with stdlib alone.
+sentence-transformers>=2.2.0

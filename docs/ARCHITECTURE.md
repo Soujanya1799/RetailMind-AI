@@ -9,6 +9,7 @@ flowchart TD
   UI -->|Dataset SQL upload| SandboxAPI["/sandbox load ask"]
   UI -->|Connections| ConnAPI["/connections ask"]
   UI -->|Documents| RagAPI["/docs ingest ask"]
+  UI -->|Memory| MemUI["/memory list clear"]
   API --> Context["Validate chat context"]
   Context -->|Single report| Plan["Plan and validate"]
   Context -->|Two months| Team["Investigation supervisor"]
@@ -27,6 +28,11 @@ flowchart TD
   RagAPI --> RagStore["Chunk embed retrieve"]
   RagStore --> Vectors[("Local rag_store vectors")]
   RagStore <-->|Optional answer| Model
+  API --> MemStore["Semantic memory embed retrieve"]
+  SandboxAPI --> MemStore
+  ConnAPI --> MemStore
+  MemStore --> MemDB[("memory_store SQLite")]
+  MemUI --> MemStore
   Cursor["Cursor / Claude MCP"] -->|stdio| Mcp["mcp_server.py"]
   Mcp --> ConnReg
   Mcp --> SandPlan
@@ -38,6 +44,8 @@ flowchart TD
 ~~~
 
 Version 2 Dataset SQL (`sandbox.py`, `/dataset`) reuses the plan → validate → parameterised SQL pattern on an uploaded schema. It does not modify `retail.db`. See [V2_DATASET_SQL.md](V2_DATASET_SQL.md).
+
+Version 2 semantic memory (`memory.py`, `/memory`) stores compact insights from successful Q&A/SQL answers with local embeddings and retrieves them on later asks. Separate from Document RAG and Phase 7 browser follow-up plans. See [V2_MEMORY.md](V2_MEMORY.md).
 
 Version 2 Connections (`connections.py`, `/connections`) registers SQLite and MSSQL targets with secrets via `.env` / `password_env`. See [V2_CONNECTIONS.md](V2_CONNECTIONS.md).
 
