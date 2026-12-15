@@ -1,0 +1,3 @@
+# Optional: official Model Context Protocol Python SDK for Cursor / Claude Desktop.
+# Core RetailMind HTTP UI does not need this. Tool handlers in mcp_tools.py are stdlib.
+mcp>=1.6,<2

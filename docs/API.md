@@ -2,6 +2,8 @@
 
 Base URL `http://127.0.0.1:8765`. POST requests require `Content-Type: application/json`. Use a JSON object unless otherwise specified. Requests are synchronous. The API is intended for trusted local use. No authentication is provided.
 
+For IDE agents, the optional **stdio MCP server** (`python mcp_server.py`) exposes equivalent tools (`list_connections`, `inspect_schema`, `ask_sql`, `sandbox_load`, `rag_*`, `health`) without changing these HTTP routes. See [V2_MCP.md](V2_MCP.md).
+
 ## GET routes
 
 | Route | Response |
