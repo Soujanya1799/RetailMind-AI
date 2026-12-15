@@ -1,0 +1,4 @@
+reportlab==4.4.9
+python-pptx==1.0.2
+XlsxWriter==3.2.9
+psutil==7.2.2

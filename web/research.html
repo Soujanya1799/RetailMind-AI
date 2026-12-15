@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Retail Analyst</title>
+    <style>
+      body {
+        margin: auto;
+        max-width: 980px;
+        padding: 4vw;
+        background: #eef3f5;
+        color: #132d40;
+        font: 16px/1.5 system-ui;
+      }
+      small {
+        color: #086f69;
+        letter-spacing: 2px;
+        font-weight: 700;
+      }
+      h1 {
+        font-size: clamp(30px, 5vw, 50px);
+        letter-spacing: -2px;
+        margin: 10px 0;
+      }
+      form {
+        display: flex;
+      }
+      input,
+      button {
+        font: inherit;
+        padding: 12px;
+        border: 1px solid #cfdbdf;
+        border-radius: 10px;
+        background: white;
+        color: inherit;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+        margin: 3px;
+        font-size: 14px;
+        padding: 9px 13px;
+      }
+      button:hover,
+      form button {
+        background: #103952;
+        color: white;
+      }
+      nav {
+        margin: 12px 0 22px;
+      }
+      article {
+        background: white;
+        border-radius: 18px;
+        padding: 3vw;
+      }
+      h2 {
+        margin: 5px 0;
+      }
+      p,
+      footer {
+        color: #516677;
+        font-size: 14px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: minmax(90px, 22%) 1fr minmax(105px, 22%);
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        margin: 12px 0;
+      }
+      .row b {
+        text-align: right;
+      }
+      i {
+        height: 12px;
+        background: #068981;
+        border-radius: 3px;
+        min-width: 1px;
+      }
+      pre {
+        white-space: pre-wrap;
+        background: #eff4f6;
+        padding: 15px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      footer {
+        margin-top: 20px;
+      }
+      article h2 {
+        font-size: clamp(23px, 3vw, 34px);
+        margin: 6px 0;
+      }
+      article p {
+        margin: 8px 0;
+      }
+      details {
+        margin: 14px 0;
+        padding: 10px;
+        background: #f3f7fa;
+        border-radius: 10px;
+      }
+      .fact {
+        color: #153449;
+        font-size: 15px;
+        border-left: 3px solid #14a38c;
+        padding: 5px 14px;
+      }
+      .selected {
+        background: #103952;
+        color: white;
+      }
+      nav button {
+        padding: 7px 10px;
+      }
+      summary {
+        font-weight: 600;
+      }
+      h3 {
+        margin: 18px 0 6px;
+      }
+      pre {
+        overflow-wrap: anywhere;
+      }
+      article small {
+        letter-spacing: 1px;
+      }
+      @media (max-width: 530px) {
+        .row {
+          font-size: 12px;
+        }
+        button {
+          font-size: 12px;
+        }
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+        gap: 10px;
+        margin: 18px 0;
+      }
+      .cards div {
+        background: #e9f6f4;
+        padding: 14px;
+        border-radius: 10px;
+      }
+      .cards strong {
+        display: block;
+        font-size: 21px;
+      }
+      .cards span {
+        font-size: 13px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        margin: 16px 0;
+      }
+      td,
+      th {
+        text-align: right;
+        padding: 9px 6px;
+        border-bottom: 1px solid #e1e7ea;
+        white-space: nowrap;
+      }
+      th {
+        background: #eff4f6;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      nav button:first-child {
+        background: #087769;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <small>RETAIL ANALYST &nbsp; / &nbsp; PHASE 5 · UCI 352</small>
+    <h1>RetailMind</h1>
+    <p><a href="/">← Phase 5 dashboard</a></p>
+    <form>
+      <input
+        aria-label="Question"
+        placeholder="Ask about monthly trends, countries or cancellations"
+      /><button>Analyse →</button>
+    </form>
+    <nav></nav>
+    <article></article>
+    <footer>
+      541,909 lines · 1 Dec 2010 – 9 Dec 2011 · D. Chen,
+      <a href="https://doi.org/10.24432/C5BW33">Online Retail</a> · CC BY 4.0
+    </footer>
+    <script>
+      const questions = {
+          drivers:
+            "What drove the change in sales from October to November 2011?",
+          month: "Show monthly gross sales",
+          country: "Rank countries by sales",
+          product: "Which stock codes generated the most sales?",
+          cancel: "Where was the cancelled value highest?",
+          quality: "Check data quality and missing values",
+        },
+        box = document.querySelector("article"),
+        input = document.querySelector("input");
+      function add(tag, t, parent = box) {
+        let e = document.createElement(tag);
+        e.textContent = t;
+        parent.append(e);
+        return e;
+      }
+      add("button", "Explore data", document.querySelector("nav")).onclick =
+        () => ask("Run EDA");
+      Object.values(questions).forEach(
+        (q, i) =>
+          (add(
+            "button",
+            [
+              "Investigate sales",
+              "Monthly trend",
+              "Countries",
+              "Stock codes",
+              "Cancellations",
+              "Quality",
+            ][i],
+            document.querySelector("nav"),
+          ).onclick = () => ask(q)),
+      );
+      let demo =
+        "Top 10 customers who spent over £5000 and were inactive for 3 months";
+      for (let [name, q] of [
+        ["Inactive customers", demo],
+        [
+          "France · products",
+          "Top 5 products in France in November 2011 by sales",
+        ],
+        ["Germany · orders", "Monthly orders in Germany"],
+      ])
+        add("button", name, document.querySelector("nav")).onclick = () =>
+          ask(q);
+      let seq = 0;
+      function explore(d) {
+        const e = d.eda,
+          fmt = (x) => x.toLocaleString("en-GB", { maximumFractionDigits: 3 });
+        add("small", "EXPLORATORY ANALYSIS   /   " + d.mode.toUpperCase());
+        add("h2", "What does a typical sale look like?");
+        let cards = add("div", "");
+        cards.className = "cards";
+        for (let [k, v] of [
+          ["Ledger lines", fmt(e.n)],
+          ["Sales lines", fmt(e.sales)],
+          ["Median line", "£" + e.stats["Line value (£)"].median.toFixed(2)],
+          ["Gross sales", "£" + fmt(e.gross)],
+        ]) {
+          let c = add("div", "", cards);
+          add("span", k, c);
+          add("strong", v, c);
+        }
+        for (let f of d.facts) add("p", f).className = "fact";
+        add(
+          "p",
+          "Sales include positive quantities and prices on non-cancellation invoices. Line amounts are rounded to pence. Repeated rows and postage are retained.",
+        );
+        let tabs = add("div", ""),
+          panel = add("div", "");
+        function table(headers, rows) {
+          let wrap = add("div", "", panel);
+          wrap.style.overflowX = "auto";
+          let t = add("table", "", wrap);
+          for (let [i, row] of [headers, ...rows].entries()) {
+            let tr = add("tr", "", t);
+            for (let v of row)
+              add(i ? "td" : "th", typeof v === "number" ? fmt(v) : v, tr);
+          }
+        }
+        const text = (t) => add("p", t, panel);
+        function render(key) {
+          panel.textContent = "";
+          for (let btn of tabs.children)
+            btn.className = key === btn.innerText ? "selected" : "";
+          if (key === "Distribution") {
+            add("h3", "Gross value per sales line", panel);
+            let labels = [
+              "Under £5",
+              "£5 – <10",
+              "£10 – <20",
+              "£20 – <50",
+              "£50 – <100",
+              "£100 – <500",
+              "£500+",
+            ];
+            e.bins.forEach((n, i) => {
+              let row = add("div", "", panel);
+              row.className = "row";
+              add("span", labels[i], row);
+              add("i", "", row).style.width =
+                (n * 100) / Math.max(...e.bins) + "%";
+              add(
+                "b",
+                fmt(n) + " · " + ((100 * n) / e.sales).toFixed(1) + "%",
+                row,
+              );
+            });
+            table(
+              [
+                "Variable",
+                "Min",
+                "Q1",
+                "Median",
+                "Mean",
+                "Q3",
+                "P95",
+                "Max",
+                "Std dev",
+              ],
+              Object.entries(e.stats).map(([k, v]) => [
+                k,
+                v.min,
+                v.q1,
+                v.median,
+                v.mean,
+                v.q3,
+                v.p95,
+                v.max,
+                v.sd,
+              ]),
+            );
+          } else if (key === "Quality") {
+            table(
+              ["Field", "Missing", "% of ledger"],
+              Object.entries(e.missing).map(([k, n]) => [
+                k,
+                n,
+                (100 * n) / e.n,
+              ]),
+            );
+            table(["Audit check", "Lines"], Object.entries(e.quality));
+            text(
+              "Counts can overlap. Repeats match all eight source fields. Identical lines can represent legitimate sales.",
+            );
+          } else if (key === "Outliers") {
+            table(
+              [
+                "Measure",
+                "Lower fence",
+                "Upper fence",
+                "Flagged",
+                "% of sales lines",
+              ],
+              Object.entries(e.stats).map(([k, v]) => [
+                k,
+                v.low,
+                v.high,
+                v.flags,
+                (100 * v.flags) / e.sales,
+              ]),
+            );
+            text(
+              "Flags lie beyond Q1 − 1.5 × IQR or Q3 + 1.5 × IQR. Review bulk orders before excluding any observations.",
+            );
+          } else if (key === "Relationships") {
+            table(["Variable A", "Variable B", "Pearson r"], e.links);
+            text(
+              "Line value is calculated from price and quantity. These associations partly reflect that formula and can be sensitive to large orders.",
+            );
+            table(
+              ["Market", "Sales lines", "Gross GBP", "Share %"],
+              e.markets.map(([k, n, v]) => [k, n, v, (100 * v) / e.gross]),
+            );
+          } else {
+            let t = e.test;
+            add("h3", "Mean gross spend per identified customer", panel);
+            table(
+              ["Market", "Customers", "Mean GBP"],
+              [
+                ["UK", t.uk, t.ukMean],
+                ["Other markets", t.other, t.otherMean],
+              ],
+            );
+            text(
+              "UK minus other markets: £" +
+                fmt(t.gap) +
+                ". Two-sided permutation p = " +
+                t.p +
+                " with 999 shuffles (seed 42).",
+            );
+            text(
+              "The test assumes customer totals are exchangeable across groups under the null. Only known IDs associated with one country are included. Unequal coverage and large buyers can affect the result. This does not establish a country effect.",
+            );
+          }
+        }
+        for (let key of [
+          "Distribution",
+          "Quality",
+          "Outliers",
+          "Relationships",
+          "Customer test",
+        ])
+          add("button", key, tabs).onclick = () => render(key);
+        render("Distribution");
+        let details = add("details", "");
+        add("summary", "Inspect analysis SQL", details);
+        add("pre", e.sql.join(";\n\n"), details);
+        add("button", "Download full analysis · JSON").onclick = () => {
+          let a = document.createElement("a");
+          a.download = "retail-eda.json";
+          a.href = URL.createObjectURL(
+            new Blob([JSON.stringify(d, null, 2)], {
+              type: "application/json",
+            }),
+          );
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+      }
+
+      async function ask(q) {
+        let id = ++seq;
+        input.value = q;
+        box.textContent = "Planning and checking the ledger…";
+        try {
+          let d = await (
+            await fetch("/", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(q),
+            })
+          ).json();
+          if (id !== seq) return;
+          box.textContent = "";
+          if (d.error) {
+            add("p", d.error);
+            for (let t of [
+              "Monthly orders in Germany",
+              "Sales in November 2011",
+              "Top 5 products by sales",
+            ])
+              add("button", t).onclick = () => ask(t);
+            return;
+          }
+          if (d.eda) return explore(d);
+          add(
+            "small",
+            d.views
+              ? "VERIFIED MONTHLY COMPARISON  /  GBP"
+              : "ANALYSIS  /  " + d.label.toUpperCase(),
+          );
+          if (d.mode) add("p", d.mode);
+          add("h2", d.title);
+          add("p", d.note);
+          if (d.views) {
+            for (let f of d.facts) add("p", f).className = "fact";
+            add(
+              "p",
+              "Gross sales include positive quantities and prices, excluding cancellation invoices. Stock codes include postage. Contributions describe changes, not causes.",
+            );
+            let audit = add("details", "");
+            add(
+              "summary",
+              "Agent activity · " + d.trace.length + " steps completed",
+              audit,
+            );
+            for (let [role, action, seconds] of d.trace)
+              add(
+                "p",
+                role.toUpperCase() + " · " + action + " · " + seconds + " s",
+                audit,
+              );
+            for (let [month, n, c, p] of d.audit)
+              add(
+                "p",
+                month +
+                  " · " +
+                  n +
+                  " lines · " +
+                  c +
+                  " missing customer IDs · " +
+                  p +
+                  " missing descriptions. All lines retained for the audit.",
+                audit,
+              );
+            add("h3", "Contributions to the change");
+          }
+          let tabs = add("div", ""),
+            plot = add("div", ""),
+            current = "";
+          function chart(key) {
+            current = key;
+            for (let b of tabs.children)
+              b.className = b.dataset.key === key ? "selected" : "";
+            plot.textContent = "";
+            let rows = key ? d.views[key] : d.rows;
+            let max = Math.max(...rows.map((r) => Math.abs(r[1])));
+            for (let [k, v] of rows.slice(0, 13)) {
+              let row = add("div", "", plot);
+              row.className = "row";
+              add("span", k, row);
+              let bar = add("i", "", row);
+              bar.style.width = (Math.abs(v) * 100) / (max || 1) + "%";
+              if (v < 0) bar.style.background = "#ce6041";
+              add(
+                "b",
+                v.toLocaleString(
+                  "en-GB",
+                  d.label !== "GBP"
+                    ? {}
+                    : { style: "currency", currency: "GBP" },
+                ),
+                row,
+              );
+            }
+            add(
+              "p",
+              "Showing " +
+                Math.min(13, rows.length) +
+                " of " +
+                rows.length +
+                " rows · Bar length shows absolute magnitude.",
+              plot,
+            );
+          }
+          if (d.views)
+            for (let key of Object.keys(d.views)) {
+              let btn = add(
+                "button",
+                key === "country" ? "Countries" : "Stock codes",
+                tabs,
+              );
+              btn.dataset.key = key;
+              btn.onclick = () => chart(key);
+            }
+          chart(d.views ? Object.keys(d.views)[0] : "");
+          let details = add("details", "");
+          add("summary", "Inspect SQL", details);
+          if (d.plan) add("pre", JSON.stringify(d.plan, null, 2), details);
+          add("pre", d.sql.join(";\n\n"), details);
+          add("button", "Export all rows ↓").onclick = () => {
+            let data = current
+              ? [
+                  [current, ...d.plan.months, "Change GBP"],
+                  ...d.details[current].map(([k, a, b, c]) => [
+                    k,
+                    a / 100,
+                    b / 100,
+                    c / 100,
+                  ]),
+                ]
+              : [["Group", d.label], ...d.rows];
+            let csv = data
+              .map(
+                ([k, ...values]) =>
+                  JSON.stringify(String(k).replace(/^[=+@-]/, "'$&")) +
+                  "," +
+                  values.join(","),
+              )
+              .join("\r\n");
+            let a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+            a.download = "analysis.csv";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          };
+        } catch (e) {
+          box.textContent = String(e);
+        }
+      }
+      document.querySelector("form").onsubmit = (e) => {
+        e.preventDefault();
+        ask(input.value);
+      };
+      ask("Run EDA");
+    </script>
+  </body>
+</html>

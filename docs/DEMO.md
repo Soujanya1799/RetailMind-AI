@@ -1,0 +1,20 @@
+# RetailMind in three minutes
+
+## Before recording
+
+Use a clean browser profile. Start the app, open the dashboard and check /health. Keep the same browser profile to demonstrate persistence. Open Monitor and Reports in separate tabs. If using Qwen, run a warm-up query. Use offline rules if inference would delay the demo, and keep the selected mode visible.
+
+## Walkthrough
+
+| Time | Action | What to say |
+| --- | --- | --- |
+| 0:00–0:20 | Show the sales overview and market filter. | “A retailer recorded 541,909 transaction lines. I wanted to explain why sales grew even when the average order got smaller.” |
+| 0:20–0:55 | Click Expand. Ask “Top 10 products by revenue”, “Only Germany”, then “Compare it with France”. | “The system remembers the business question and uses Germany's ranking for both markets. POST is postage. I keep it visible because dropping it changes the definition of gross sales.” |
+| 0:55–1:25 | Open EDA & investigations, choose Investigate sales and expand Agent activity. | “October to November 2011 sales rose by £354,517.03. Order count rose 35.7% while average order value fell 3.7%. A verification step checks that both country and product totals match the ledger.” |
+| 1:25–1:55 | Open Predictions and choose Backtest. | “A four-week average beat the more complex models during validation. It still underestimated the test total by 40.8%. The application shows that miss next to the projection.” |
+| 1:55–2:25 | In Reports choose Management review and show the PDF. | “The workbook, slides and PDF come from the same calculations. Historical modelling is labelled separately from the two-month comparison.” |
+| 2:25–3:00 | Open Monitor → Model evaluation. Show first plan, final match and timing. | “The 7B model got six of eight initial plans right. The rules corrected two. Every evaluation prompt was covered by the rule parser, so the next test should use unseen wording.” |
+
+## If the interviewer asks for live verification
+
+Open a terminal in the project environment and run `python smoke.py` while the server is running. Then show tests/test_conversation.py for independent SQL checks, tests/test_team.py for the withheld-report path, and evaluate.py for the reference aggregation.

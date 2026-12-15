@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RetailMind • Analytics</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/plot.js"></script>
+    <script defer src="/csv.js"></script>
+    <script defer src="/excel.js"></script>
+    <script defer src="/main.js"></script>
+    <script defer src="/threads.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="30" height="30" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="#147566" />
+          <path
+            d="M8 23V15M16 23V8M24 23V12"
+            stroke="white"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >RetailMind</strong
+      >
+      <nav>
+        <button id="home" class="active">Overview</button
+        ><button id="files">File explorer</button
+        ><a href="/research">EDA &amp; investigations</a
+        ><a href="/predictions">Predictions</a><a href="/reports">Reports</a
+        ><a href="/monitor">Monitor</a>
+      </nav>
+      <button id="theme">◐ Dark</button>
+    </header>
+    <main>
+      <section>
+        <div id="retail">
+          <small>UCI ONLINE RETAIL &nbsp; / &nbsp; 352</small>
+          <h1>Sales overview</h1>
+          <form id="filters">
+            <label
+              >From<input
+                type="date"
+                id="start"
+                min="2010-12-01"
+                max="2011-12-09"
+                value="2010-12-01"
+                required /></label
+            ><label
+              >Through<input
+                type="date"
+                id="end"
+                min="2010-12-01"
+                max="2011-12-09"
+                value="2011-11-30"
+                required /></label
+            ><label
+              >Market<select id="market">
+                <option value="">All markets</option>
+              </select></label
+            ><button class="primary">Apply</button
+            ><button id="reset" type="button">Reset</button>
+          </form>
+        </div>
+        <div id="upload" hidden>
+          <small>LOCAL DATA &nbsp; / &nbsp; BROWSER ONLY</small>
+          <h1>File explorer</h1>
+          <div class="panel">
+            <input type="file" id="file" accept=".csv,.xlsx" />
+            <p>
+              UTF-8 CSV or first sheet of XLSX · 10 MB · 50,000 rows · 100
+              columns. Use a single header row and plain numbers.
+            </p>
+            <div id="fields" hidden>
+              <label>Group by<select id="dim"></select></label
+              ><label>Measure<select id="value"></select></label
+              ><label
+                >Summary<select id="agg">
+                  <option>Sum</option>
+                  <option>Mean</option>
+                  <option>Count rows</option>
+                </select></label
+              >
+            </div>
+          </div>
+        </div>
+        <p id="status" role="status"></p>
+        <div id="results" hidden>
+          <div id="cards"></div>
+          <div class="panel">
+            <div class="title">
+              <h2 id="heading"></h2>
+              <select id="metric" aria-label="Chart metric">
+                <option>Gross sales</option>
+                <option>Orders</option>
+                <option>Units</option></select
+              ><select id="kind" aria-label="Chart type">
+                <option>Auto</option>
+                <option>Bar</option>
+                <option>Line</option></select
+              ><button id="png">↓ PNG</button>
+            </div>
+            <div id="chart"></div>
+          </div>
+          <div class="panel">
+            <div class="title">
+              <h2 id="rankTitle">Market ranking</h2>
+              <select id="group" aria-label="Breakdown">
+                <option>Markets</option>
+                <option>Stock codes</option></select
+              ><button id="export">↓ CSV</button>
+            </div>
+            <div id="table"></div>
+          </div>
+          <p id="foot"></p>
+        </div>
+      </section>
+      <aside>
+        <div class="title">
+          <h2>✧ &nbsp;Ask RetailMind</h2>
+          <button id="expand">Expand</button><button id="clear">Clear</button>
+        </div>
+        <select id="model" aria-label="Local model">
+          <option value="">Offline rules</option>
+          <option value="qwen2.5:1.5b">Qwen 2.5 · 1.5B</option>
+          <option value="qwen2.5:7b">Qwen 2.5 · 7B</option>
+        </select>
+        <section id="threads">
+          <div class="controls">
+            <select id="thread" aria-label="Conversation"></select
+            ><button id="new">+ New</button><button id="delete">Delete</button>
+          </div>
+          <p id="saved">Saved in this browser · 30 turns per chat</p>
+          <div id="context"></div>
+        </section>
+        <p id="scope"></p>
+        <details id="ideas" open>
+          <summary>Suggested questions</summary>
+          <div id="suggest"></div>
+        </details>
+        <div id="chat" aria-live="polite"></div>
+        <form id="ask">
+          <textarea
+            id="question"
+            required
+            maxlength="400"
+            rows="3"
+            placeholder="Ask a question…"
+            aria-label="Question"
+          ></textarea
+          ><button class="primary">Analyse</button>
+        </form>
+      </aside>
+    </main>
+  </body>
+</html>

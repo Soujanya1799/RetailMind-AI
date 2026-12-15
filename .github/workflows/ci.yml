@@ -1,42 +1,43 @@
-name: CI
-
-on:
-  push:
-    branches: [main, "cursor/**"]
-  pull_request:
-    branches: [main]
-
+name: RetailMind
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+  tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
           cache: pip
-
-      - name: Verify data checksum
-        run: sha256sum -c data/CHECKSUMS.sha256
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install -e .
-
-      - name: Prepare database
-        run: python scripts/prepare_data.py --decompress-only
-
-      - name: Run tests
-        env:
-          RETAILMIND_USE_LLM: never
-        run: pytest -q
-
-      - name: Planner benchmark
-        env:
-          RETAILMIND_USE_LLM: never
-        run: python -m retailmind.eval.benchmark
+          cache-dependency-path: '*requirements.txt'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: python bootstrap.py
+      - run: python -m unittest discover -v
+      - run: python benchmark.py
+  container:
+    runs-on: ubuntu-latest
+    needs: tests
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up -d --build --wait
+      - run: python3 smoke.py
+      - if: failure()
+        run: docker compose logs app
+      - if: always()
+        run: docker compose down
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: git archive --format=zip --prefix=RetailMind/ HEAD -o RetailMind.zip
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: RetailMind-release
+          path: RetailMind.zip

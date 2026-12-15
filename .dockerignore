@@ -1,0 +1,13 @@
+**
+!*.py
+!requirements.txt
+!report-requirements.txt
+!NOTICE.md
+!web/
+!web/**
+!licenses/
+!licenses/**
+!data/
+!data/retail.db.gz
+!snapshot.json
+!eval_*.json

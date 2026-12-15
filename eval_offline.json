@@ -1,0 +1,98 @@
+[
+  {
+    "question": "Show gross sales in Italy",
+    "model": "offline",
+    "raw": null,
+    "correct": true,
+    "route": "Offline rules / LangGraph",
+    "seconds": 0.233,
+    "prompt": 0,
+    "output": 0,
+    "calls": 0,
+    "failures": 0
+  },
+  {
+    "question": "How many orders in Germany in November 2011",
+    "model": "offline",
+    "raw": null,
+    "correct": true,
+    "route": "Offline rules / LangGraph",
+    "seconds": 0.234,
+    "prompt": 0,
+    "output": 0,
+    "calls": 0,
+    "failures": 0
+  },
+  {
+    "question": "Top 5 products in France by sales",
+    "model": "offline",
+    "raw": null,
+    "correct": true,
+    "route": "Offline rules / LangGraph",
+    "seconds": 0.229,
+    "prompt": 0,
+    "output": 0,
+    "calls": 0,
+    "failures": 0
+  },
+  {
+    "question": "Distinct customers in Belgium",
+    "model": "offline",
+    "raw": null,
+    "correct": true,
+    "route": "Offline rules / LangGraph",
+    "seconds": 0.225,
+    "prompt": 0,
+    "output": 0,
+    "calls": 0,
+    "failures": 0
+  },
+  {
+    "question": "Monthly units sold in Spain",
+    "model": "offline",
+    "raw": null,
+    "correct": true,
+    "route": "Offline rules / LangGraph",
+    "seconds": 0.187,
+    "prompt": 0,
+    "output": 0,
+    "calls": 0,
+    "failures": 0
+  },
+  {
+    "question": "Cancelled value in October 2011",
+    "model": "offline",
+    "raw": null,
+    "correct": true,
+    "route": "Offline rules / LangGraph",
+    "seconds": 0.137,
+    "prompt": 0,
+    "output": 0,
+    "calls": 0,
+    "failures": 0
+  },
+  {
+    "question": "Top 3 countries by orders in July 2011",
+    "model": "offline",
+    "raw": null,
+    "correct": true,
+    "route": "Offline rules / LangGraph",
+    "seconds": 0.214,
+    "prompt": 0,
+    "output": 0,
+    "calls": 0,
+    "failures": 0
+  },
+  {
+    "question": "Show monthly revenue in the UK",
+    "model": "offline",
+    "raw": null,
+    "correct": true,
+    "route": "Offline rules / LangGraph",
+    "seconds": 0.524,
+    "prompt": 0,
+    "output": 0,
+    "calls": 0,
+    "failures": 0
+  }
+]

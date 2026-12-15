@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RetailMind · Predictions</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/plot.js"></script>
+    <script defer src="/csv.js"></script>
+    <script defer src="/predict.js"></script>
+    <style>
+      main {
+        display: block;
+        max-width: 1350px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .row h1 {
+        flex: 1;
+        margin: 0;
+      }
+      .tabs {
+        margin: 19px 0 13px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .tabs button {
+        border-radius: 20px;
+      }
+      .tabs .active {
+        background: #10594f;
+        color: white;
+      }
+      #cards {
+        margin-top: 16px;
+      }
+      #cards b {
+        font-size: 21px;
+      }
+      .panel {
+        overflow: auto;
+      }
+      #chart {
+        height: 335px;
+      }
+      .note {
+        padding: 13px 16px;
+        background: var(--tint);
+        border-left: 3px solid var(--chart);
+        border-radius: 6px;
+        font-size: 14px;
+        margin-top: 14px;
+      }
+      .note.warn {
+        background: #fff1d5;
+        color: #6a4200;
+        border-color: #d68a1a;
+      }
+      td:first-child,
+      th:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--paper);
+      }
+      #check {
+        font-weight: 600;
+        color: var(--accent);
+      }
+      details {
+        margin-top: 18px;
+      }
+      #content select {
+        max-width: min(100%, 420px);
+      }
+      .title {
+        margin-bottom: 10px;
+      }
+      .small {
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>RetailMind</strong>
+      <nav>
+        <a href="/">Overview</a><a href="/research">EDA &amp; investigations</a
+        ><a class="active" href="/predictions">Predictions</a
+        ><a href="/reports">Reports</a><a href="/monitor">Monitor</a>
+      </nav>
+      <button id="theme">◐ Dark</button>
+    </header>
+    <main>
+      <small>UCI ONLINE RETAIL &nbsp; / &nbsp; HISTORICAL SIMULATION</small>
+      <div class="row">
+        <h1>Predictive analytics</h1>
+        <button id="download" class="primary" disabled>↓ Export CSV</button>
+      </div>
+      <p>
+        Data through 4 December 2011 · All markets · Gross purchases only ·
+        Independent of overview filters
+      </p>
+      <div class="tabs" id="tabs"></div>
+      <section id="content">Loading results…</section>
+      <details>
+        <summary>How to read these results</summary>
+        <p>
+          All results use the included training snapshot. Gross sales and units
+          exclude cancellations and nonpositive prices or quantities. Returns
+          are not deducted. Customer scores use known IDs only. No alerts or
+          marketing messages are sent. See the README for evaluation,
+          assumptions and retraining.
+        </p>
+      </details>
+    </main>
+  </body>
+</html>

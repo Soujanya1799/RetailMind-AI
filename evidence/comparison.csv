@@ -1,0 +1,4 @@
+Model,First plan exact,Final exact,Questions,Mean seconds,Median seconds,Input tokens,Output tokens,Failed calls
+offline,N/A,8,8,0.248,0.227,0,0,0
+1.5b,5,8,8,4.527,3.181,2438,448,0
+7b,6,8,8,14.062,9.405,2438,385,0

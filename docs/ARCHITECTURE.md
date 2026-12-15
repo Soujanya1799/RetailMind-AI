@@ -1,0 +1,48 @@
+# Architecture
+
+A single Python process serves the web UI. The optional language model proposes structured parameters. Python validates fields, compiles parameterised SQL and computes every reported number. SQL uses a read-only database connection. The browser sends the previous plan for supported follow-ups.
+
+~~~mermaid
+flowchart TD
+  UI["Browser"] -->|Retail question| API["Python HTTP server"]
+  UI -->|CSV or XLSX| Local["Browser only"]
+  API --> Context["Validate chat context"]
+  Context -->|Single report| Plan["Plan and validate"]
+  Context -->|Two months| Team["Investigation supervisor"]
+  Plan <-->|Optional JSON| Model["Local Ollama"]
+  Team <-->|Bounded choices| Model
+  Plan --> SQL["SQL compiler"]
+  Team --> Queries["Ledger and group queries"]
+  Queries --> DB[("Read-only retail.db")]
+  SQL --> DB
+  API --> Logs[("monitor.sqlite")]
+  API --> Reports["Report builder"]
+  Reports --> Snapshot["Historical snapshot"]
+  Reports --> DB
+~~~
+
+## Investigation path
+
+~~~mermaid
+flowchart TD
+  Plan["Parse months and breakdown"] --> Data["Audit missing fields"]
+  Data --> Totals["Compute monthly totals"]
+  Totals --> Select{"Requested dimension"}
+  Select -->|Country| C["Country contributions"]
+  Select -->|Product| P["Stock code contributions"]
+  Select -->|Both| B["Country then stock code"]
+  C --> Check{"Reconciles to pence?"}
+  P --> Check
+  B --> Check
+  Check -->|Yes| Report["Rank verified facts"]
+  Check -->|No| Stop["Withhold report"]
+~~~
+
+The supervisor consumes a bounded task queue. The two model-assisted steps choose a breakdown and a lead finding. Deterministic specialists handle SQL, statistics, reconciliation and charts. A standard Python path runs the same workflow if LangGraph is unavailable. Serialisation protects process-wide model selection and limits competing inference requests.
+
+## Data lifecycle
+
+- bootstrap.py checks the uncompressed archive digest on first restore. Existing databases are left untouched. prepare.py is an optional UCI rebuild. Back up an existing database before running it.
+- The dashboard caches a small number of aggregates. Restart after dataset changes. Model snapshots are refreshed only by running train.py.
+- Browser storage holds 10 threads of up to 30 summaries. The optional report appendix sends one selected thread to the local process. Preview data expires after 15 minutes or earlier eviction.
+- The last 1,000 request counters and timings persist separately. Logs exclude SQL text and user questions. Benchmark files contain the fixed evaluation prompts.

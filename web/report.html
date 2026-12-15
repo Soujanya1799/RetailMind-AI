@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Reports · RetailMind</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/report.js"></script>
+    <style>
+      main {
+        grid-template-columns: 340px minmax(0, 1fr);
+        max-width: 1370px;
+      }
+      aside {
+        max-height: none;
+        position: static;
+      }
+      aside label {
+        display: block;
+        margin: 11px 0;
+      }
+      aside input,
+      aside select {
+        width: 100%;
+      }
+      input[type="checkbox"] {
+        display: inline;
+        width: auto;
+      }
+      .dates {
+        display: flex;
+        gap: 12px;
+      }
+      .dates label {
+        flex: 1;
+        margin: 0;
+      }
+      .title {
+        justify-content: space-between;
+      }
+      #hero {
+        background: #10594f;
+        color: white;
+        padding: 26px;
+        border-radius: 14px;
+      }
+      #hero p {
+        color: #d9f2ee;
+      }
+      #hero h2 {
+        font-size: 26px;
+        overflow-wrap: anywhere;
+      }
+      #hero b {
+        font-size: 34px;
+      }
+      #inside {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      #inside span {
+        background: var(--bg);
+        padding: 12px;
+        border-radius: 8px;
+      }
+      #facts p {
+        font-size: 15px;
+        color: var(--ink);
+      }
+      #facts strong {
+        display: block;
+        padding: 16px;
+        background: var(--tint);
+        color: var(--accent);
+      }
+      #exports {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 15px 0;
+      }
+      #preview {
+        width: 100%;
+      }
+      #status {
+        color: var(--accent);
+      }
+      @media (max-width: 800px) {
+        main {
+          display: flex;
+          flex-direction: column;
+        }
+        aside,
+        section {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>RetailMind</strong>
+      <nav>
+        <a href="/">Overview</a><a href="/research">EDA &amp; investigations</a
+        ><a href="/predictions">Predictions</a
+        ><a class="active" href="/reports">Reports</a
+        ><a href="/monitor">Monitor</a>
+      </nav>
+    </header>
+    <main>
+      <aside>
+        <h2>Report settings</h2>
+        <label
+          >Report title<input id="name" value="Sales review" maxlength="48"
+        /></label>
+        <label
+          >Template<select id="template">
+            <option value="management">Management review</option>
+            <option value="brief">Sales brief</option>
+          </select></label
+        >
+        <div class="dates">
+          <label>Earlier month<select id="a"></select></label
+          ><label>Later month<select id="b"></select></label>
+        </div>
+        <label
+          >Market<select id="market">
+            <option value="">All markets</option>
+          </select></label
+        >
+        <p id="help"></p>
+        <label
+          >Accent colour<select id="theme">
+            <option value="green">Evergreen</option>
+            <option value="blue">Sapphire</option>
+          </select></label
+        >
+        <label
+          >Conversation appendix<select id="thread">
+            <option value="">None</option>
+          </select></label
+        >
+        <p>
+          Optional. The last three saved answers appear as excerpts in PDF and
+          slides. Excel includes the selected chat’s saved messages. Review
+          before sharing.
+        </p>
+        <label
+          ><input type="checkbox" id="ai" /> Let local Qwen select the lead
+          finding</label
+        >
+        <p id="model"></p>
+        <button id="preview" class="primary">Update preview</button>
+      </aside>
+      <section>
+        <small>UCI ONLINE RETAIL &nbsp; / &nbsp; REPORTS</small>
+        <h1>Report builder</h1>
+        <p id="status" role="status"></p>
+        <section id="result" hidden>
+          <div id="hero"></div>
+          <div id="exports">
+            <button class="primary" data-ext="zip">↓ All formats</button
+            ><button data-ext="pdf">PDF</button
+            ><button data-ext="pptx">PowerPoint</button
+            ><button data-ext="xlsx">Excel</button>
+          </div>
+          <div id="facts" class="panel"></div>
+          <div class="panel">
+            <h2 id="contents"></h2>
+            <div id="inside"></div>
+            <p id="sheets"></p>
+          </div>
+          <p>
+            Gross sales include repeated lines and postage. Cancellations,
+            nonpositive prices and nonpositive quantities are excluded. December
+            2011 is incomplete and unavailable for comparison.
+          </p>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
