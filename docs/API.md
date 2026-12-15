@@ -10,11 +10,12 @@ Base URL `http://127.0.0.1:8765`. POST requests require `Content-Type: applicati
 | /config | markets array and default model |
 | /snapshot.json | Precomputed weekly series, risk, segments, flags and item pairs |
 | /metrics | Latest 1,000 local events, benchmark cases and resource readings |
-| /, /dataset, /connections, /research, /predictions, /reports, /monitor | Browser pages |
+| /, /dataset, /connections, /docs, /research, /predictions, /reports, /monitor | Browser pages |
 | /sandbox?token=… | Active sandbox session metadata, schema and current auto dashboard |
 | /connections/list | Registered connections (no passwords) |
 | /connections/{id}/schema | Schema inspect for a connection |
 | /connections/{id}/test | Connectivity probe |
+| /docs/list | Ingested documents and RAG store status |
 
 ## POST requests
 
@@ -32,10 +33,13 @@ Base URL `http://127.0.0.1:8765`. POST requests require `Content-Type: applicati
 | /connections/remove | {"id":"demo","persist":true} | Remove a non-builtin connection |
 | /connections/password | {"id":"mssql_local","password":"…"} | Set in-memory MSSQL password (never written to disk) |
 | /connections/ask | {"id":"uci","q":"Top 5 Country by sum of Quantity","model":""} | Plan → validate → parameterised SQL on the selected connection |
+| /docs/ingest | {"filename":"policy.md","content_b64":"…"} | Add a document to the local vector store. Also accepts `text` or project-relative `path`. |
+| /docs/ask | {"q":"What is the return window for electronics?","model":""} | Retrieve top chunks and answer with citations (`mode` extractive or ollama). |
+| /docs/drop | {"id":"…"} or {"all":true} | Remove one document or clear the store |
 | /report | {"a":"2011-10","b":"2011-11","market":"","template":"management","ai":false} | Preview, sheet list, page descriptions and a temporary ticket |
 | /report | {"ticket":"replace-with-preview-ticket","ext":"pdf"} | Binary attachment. Also accepts pptx, xlsx and zip. |
 
-Model values are an empty string for rules, qwen2.5:1.5b or qwen2.5:7b. Queries must be 1–400 characters. Retail requests are capped at 12,288 bytes. Sandbox uploads may be larger (base64 of files up to 10 MB). Check for an error field even when HTTP status is 200. A clarify field indicates a follow-up is required. Report failures return HTTP 400. Preview tickets expire after 15 minutes or eviction from a six-entry cache. Sandbox sessions expire after one hour.
+Model values are an empty string for rules, qwen2.5:1.5b or qwen2.5:7b. Queries must be 1–400 characters. Retail requests are capped at 12,288 bytes. Sandbox uploads may be larger (base64 of files up to 10 MB). Document uploads may be larger (base64 of files up to 5 MB). Check for an error field even when HTTP status is 200. A clarify field indicates a follow-up is required. Report failures return HTTP 400. Preview tickets expire after 15 minutes or eviction from a six-entry cache. Sandbox sessions expire after one hour. Document RAG persists under `rag_store/` until dropped and never executes SQL.
 
 ## Reproduce a two-turn request
 

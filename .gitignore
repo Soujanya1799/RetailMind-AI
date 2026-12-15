@@ -10,6 +10,7 @@ connections.local.json
 retail.zip
 monitor.sqlite*
 retailmind_sandbox_*.db
+rag_store/
 *.tmp
 *.log
 .vscode/

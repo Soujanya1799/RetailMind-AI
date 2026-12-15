@@ -1,0 +1,6 @@
+# Optional enhancements for V2 document RAG (item 4).
+# Defaults work with numpy only (already used by the training/analytics stack).
+# Install any subset you need:
+pypdf==5.4.0
+# sentence-transformers==3.4.1
+# faiss-cpu==1.10.0

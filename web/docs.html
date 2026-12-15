@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RetailMind · Documents</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/docs.js"></script>
+    <style>
+      main.dataset {
+        display: block;
+        max-width: 1100px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        gap: 18px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel h2 {
+        margin: 0 0 10px;
+      }
+      #doc-list {
+        display: grid;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .doc-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 12px;
+        background: var(--tint);
+        border-radius: 8px;
+      }
+      .doc-row strong {
+        min-width: 140px;
+      }
+      .doc-row .meta {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      .hint {
+        color: var(--dim);
+        margin: 8px 0 0;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      #askbox {
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      #askbox textarea,
+      #askbox select {
+        width: 100%;
+      }
+      #askbox textarea {
+        min-height: 88px;
+        resize: vertical;
+      }
+      #answer {
+        overflow: auto;
+      }
+      #answer .answer-body {
+        white-space: pre-wrap;
+        line-height: 1.45;
+        margin: 0 0 12px;
+      }
+      #citations details {
+        margin-top: 10px;
+      }
+      #citations pre,
+      #answer pre {
+        white-space: pre-wrap;
+        background: var(--tint);
+        padding: 10px 12px;
+        border-radius: 8px;
+        overflow: auto;
+      }
+      .cite {
+        border-bottom: 1px solid var(--line);
+        padding: 8px 0;
+      }
+      .cite:last-child {
+        border-bottom: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="30" height="30" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="#147566" />
+          <path
+            d="M8 23V15M16 23V8M24 23V12"
+            stroke="white"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >RetailMind</strong
+      >
+      <nav>
+        <a href="/">Overview</a><a href="/dataset">Dataset SQL</a
+        ><a href="/connections">Connections</a
+        ><a href="/docs" class="active">Documents</a
+        ><a href="/research">EDA &amp; investigations</a
+        ><a href="/predictions">Predictions</a><a href="/reports">Reports</a
+        ><a href="/monitor">Monitor</a>
+      </nav>
+      <button id="theme">◐ Dark</button>
+    </header>
+    <main class="dataset">
+      <small>VERSION 2 · DOCUMENT RAG</small>
+      <h1>Business documents</h1>
+      <p class="hint">
+        Upload PDF, TXT or Markdown into a local vector store and ask questions
+        with cited passages. This workspace is separate from UCI analytics,
+        Dataset SQL and Connections — it never runs SQL against
+        <code>retail.db</code>. Offline extractive answers work without Ollama;
+        optional local embeddings (sentence-transformers / FAISS) improve
+        retrieval when installed.
+      </p>
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Ingest</h2>
+          <div class="actions">
+            <input
+              type="file"
+              id="file"
+              accept=".pdf,.txt,.md,.markdown,.csv,.json,.log"
+            />
+            <button id="sample" type="button">Use sample policy</button>
+            <button id="clear" type="button">Clear store</button>
+          </div>
+          <p id="limits" class="hint"></p>
+          <p id="status" role="status" class="hint"></p>
+          <div id="doc-list" aria-live="polite"></div>
+        </section>
+        <section class="panel">
+          <h2>2. Ask</h2>
+          <form id="askbox">
+            <label
+              >Question
+              <textarea
+                id="q"
+                maxlength="400"
+                placeholder="What is the return window for electronics?"
+              ></textarea
+            ></label>
+            <label
+              >Answer mode
+              <select id="model">
+                <option value="">Offline extractive</option>
+                <option value="qwen2.5:1.5b">Qwen 2.5 1.5B</option>
+                <option value="qwen2.5:7b">Qwen 2.5 7B</option>
+              </select></label
+            >
+            <div class="actions">
+              <button class="primary" id="ask">Ask documents</button>
+            </div>
+          </form>
+          <div id="answer" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

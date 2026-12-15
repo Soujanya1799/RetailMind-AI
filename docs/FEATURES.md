@@ -1,3 +1,7 @@
+# RetailMind | Version 2 • Document RAG (item 4)
+
+Open `/docs`. Upload PDF, TXT or Markdown into a local vector store and ask questions with citations. Defaults use hashed TF-IDF embeddings (numpy); optional sentence-transformers, FAISS and pypdf are in `rag-requirements.txt`. Offline extractive answers work without Ollama; Qwen generation falls back when the model is unreachable. Separate from UCI SQL, `/dataset` and `/connections`. Limits: 5 MB, 24 documents, 2,500 chunks. Details: [V2_RAG.md](V2_RAG.md). Tests: `tests/test_rag.py`.
+
 # RetailMind | Version 2 • Dataset SQL (item 1)
 
 Open `/dataset`. Upload CSV, SQLite or optional XLSX into a temporary sandbox, inspect the schema, then ask aggregate questions. Offline rules work without Ollama. Plans compile to parameterised SELECT only against the uploaded whitelist. Limits: 10 MB, 50k rows, 100 columns, one-hour session TTL, single-table aggregates (no joins). UCI Overview and `retail.db` are unchanged. Browser File explorer remains separate and client-side. Details: [V2_DATASET_SQL.md](V2_DATASET_SQL.md). Tests: `tests/test_sandbox.py`.

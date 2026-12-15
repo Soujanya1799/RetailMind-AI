@@ -16,6 +16,7 @@ from analyst import ask
 from team import investigate, MONTHS
 import sandbox
 import connections
+import rag
 
 
 def analyse(q):
@@ -155,6 +156,12 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self.send(json.dumps({"error": str(e)}).encode(), "application/json")
             return self.send(json.dumps(result).encode(), "application/json")
+        if path == "/docs/list":
+            try:
+                result = rag.list_documents()
+            except Exception as e:
+                return self.send(json.dumps({"error": str(e)}).encode(), "application/json")
+            return self.send(json.dumps(result).encode(), "application/json")
         if path.startswith("/connections/") and path != "/connections.js":
             from urllib.parse import unquote, urlsplit
 
@@ -182,6 +189,8 @@ class Handler(BaseHTTPRequestHandler):
             "/dataset.js": "dataset.js",
             "/connections": "connections.html",
             "/connections.js": "connections.js",
+            "/docs": "docs.html",
+            "/docs.js": "docs.js",
             "/snapshot.json": "snapshot.json",
             "/": "index.html",
             "/research": "research.html",
@@ -307,6 +316,47 @@ class Handler(BaseHTTPRequestHandler):
                         try:
                             os.environ["OLLAMA_MODEL"] = model
                             result = connections.ask(payload["id"], payload["q"])
+                        finally:
+                            if old is None:
+                                os.environ.pop("OLLAMA_MODEL", None)
+                            else:
+                                os.environ["OLLAMA_MODEL"] = old
+                return self.send(json.dumps(result).encode(), "application/json")
+            if self.path in ("/docs/ingest", "/docs/ask", "/docs/drop"):
+                length = int(self.headers["Content-Length"])
+                limit = rag.MAX_BYTES * 2 + 65536 if self.path == "/docs/ingest" else 12288
+                if not 0 < length <= limit:
+                    raise ValueError("Request body too large.")
+                payload = json.loads(self.rfile.read(length))
+                with query_lock:
+                    if self.path == "/docs/ingest":
+                        if payload.get("path"):
+                            result = rag.ingest_path(payload["path"])
+                        elif payload.get("content_b64") is not None:
+                            result = rag.ingest_b64(
+                                payload.get("filename") or "upload.txt",
+                                payload["content_b64"],
+                            )
+                        elif payload.get("text") is not None:
+                            result = rag.ingest_text(
+                                payload.get("filename") or "notes.md",
+                                str(payload["text"]),
+                            )
+                        else:
+                            raise ValueError("Provide content_b64, text or path.")
+                    elif self.path == "/docs/drop":
+                        if payload.get("all"):
+                            result = rag.reset_store()
+                        else:
+                            result = rag.drop_document(payload.get("id", ""))
+                    else:
+                        model = payload.get("model", "")
+                        if model not in MODELS:
+                            raise ValueError("Unsupported model")
+                        old = os.environ.get("OLLAMA_MODEL")
+                        try:
+                            os.environ["OLLAMA_MODEL"] = model
+                            result = rag.ask(payload["q"], top_k=payload.get("top_k"))
                         finally:
                             if old is None:
                                 os.environ.pop("OLLAMA_MODEL", None)
