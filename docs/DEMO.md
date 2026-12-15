@@ -19,6 +19,15 @@ Use a clean browser profile. Start the app, open the dashboard and check /health
 
 Open a terminal in the project environment and run `python smoke.py` while the server is running. Then show tests/test_conversation.py for independent SQL checks, tests/test_team.py for the withheld-report path, and evaluate.py for the reference aggregation.
 
+## V2 MCP server (optional add-on)
+
+1. `python -m pip install -r mcp-requirements.txt`
+2. Show Cursor MCP config pointing at `mcp_server.py` (see [V2_MCP.md](V2_MCP.md)).
+3. Call `health`, then `ask_sql` with `Top 3 Country by sum of Quantity`, then `rag_ingest` on `examples/return_policy.md` + `rag_ask`.
+4. Confirm the browser at `/dataset` and `/docs` still works independently.
+
+Say: “Same validated SQL and local RAG, but callable as MCP tools from the IDE — the web UI is unchanged.”
+
 ## V2 Document RAG (optional add-on)
 
 1. Open http://127.0.0.1:8765/docs (nav: **Documents**).

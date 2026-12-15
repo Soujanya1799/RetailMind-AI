@@ -27,6 +27,10 @@ flowchart TD
   RagAPI --> RagStore["Chunk embed retrieve"]
   RagStore --> Vectors[("Local rag_store vectors")]
   RagStore <-->|Optional answer| Model
+  Cursor["Cursor / Claude MCP"] -->|stdio| Mcp["mcp_server.py"]
+  Mcp --> ConnReg
+  Mcp --> SandPlan
+  Mcp --> RagStore
   API --> Logs[("monitor.sqlite")]
   API --> Reports["Report builder"]
   Reports --> Snapshot["Historical snapshot"]
@@ -40,6 +44,8 @@ Version 2 Connections (`connections.py`, `/connections`) registers SQLite and MS
 Version 2 Auto dashboard (`auto_dashboard.py`) profiles sandbox tables after upload and returns KPIs/charts with `/sandbox/load` and `/sandbox/dashboard`. See [V2_AUTO_DASHBOARD.md](V2_AUTO_DASHBOARD.md).
 
 Version 2 Document RAG (`rag.py`, `/docs`) ingests PDF/TXT/MD into a local vector store and answers with citations. It does not query `retail.db` or sandbox SQL. See [V2_RAG.md](V2_RAG.md).
+
+Version 2 MCP (`mcp_tools.py`, `mcp_server.py`) exposes the same connection / sandbox / RAG handlers over stdio for Cursor and Claude Desktop. HTTP routes and UI paths are unchanged. See [V2_MCP.md](V2_MCP.md).
 
 ## Investigation path
 
