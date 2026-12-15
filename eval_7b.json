@@ -1,0 +1,98 @@
+[
+  {
+    "question": "Show gross sales in Italy",
+    "model": "qwen2.5:7b",
+    "raw": true,
+    "correct": true,
+    "route": "Ollama / LangGraph",
+    "seconds": 46.38,
+    "prompt": 302,
+    "output": 44,
+    "calls": 1,
+    "failures": 0
+  },
+  {
+    "question": "How many orders in Germany in November 2011",
+    "model": "qwen2.5:7b",
+    "raw": true,
+    "correct": true,
+    "route": "Ollama / LangGraph",
+    "seconds": 10.45,
+    "prompt": 309,
+    "output": 52,
+    "calls": 1,
+    "failures": 0
+  },
+  {
+    "question": "Top 5 products in France by sales",
+    "model": "qwen2.5:7b",
+    "raw": false,
+    "correct": true,
+    "route": "Ollama + rule correction / LangGraph",
+    "seconds": 9.104,
+    "prompt": 305,
+    "output": 44,
+    "calls": 1,
+    "failures": 0
+  },
+  {
+    "question": "Distinct customers in Belgium",
+    "model": "qwen2.5:7b",
+    "raw": true,
+    "correct": true,
+    "route": "Ollama / LangGraph",
+    "seconds": 8.4,
+    "prompt": 301,
+    "output": 45,
+    "calls": 1,
+    "failures": 0
+  },
+  {
+    "question": "Monthly units sold in Spain",
+    "model": "qwen2.5:7b",
+    "raw": true,
+    "correct": true,
+    "route": "Ollama / LangGraph",
+    "seconds": 7.745,
+    "prompt": 302,
+    "output": 44,
+    "calls": 1,
+    "failures": 0
+  },
+  {
+    "question": "Cancelled value in October 2011",
+    "model": "qwen2.5:7b",
+    "raw": true,
+    "correct": true,
+    "route": "Ollama / LangGraph",
+    "seconds": 9.347,
+    "prompt": 306,
+    "output": 52,
+    "calls": 1,
+    "failures": 0
+  },
+  {
+    "question": "Top 3 countries by orders in July 2011",
+    "model": "qwen2.5:7b",
+    "raw": false,
+    "correct": true,
+    "route": "Ollama + rule correction / LangGraph",
+    "seconds": 11.607,
+    "prompt": 310,
+    "output": 59,
+    "calls": 1,
+    "failures": 0
+  },
+  {
+    "question": "Show monthly revenue in the UK",
+    "model": "qwen2.5:7b",
+    "raw": true,
+    "correct": true,
+    "route": "Ollama / LangGraph",
+    "seconds": 9.464,
+    "prompt": 303,
+    "output": 45,
+    "calls": 1,
+    "failures": 0
+  }
+]

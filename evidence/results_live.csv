@@ -1,0 +1,51 @@
+Question,Expected,Observed,Passed,Seconds,Route
+Show gross sales in March 2011,717639.36,717639.36,True,11.767,Ollama / LangGraph
+How many orders in March 2011,1454,1454,True,3.027,Ollama + rule correction / LangGraph
+Total units sold in March 2011,377526,377526,True,2.818,Ollama / LangGraph
+Distinct customers in March 2011,974,974,True,2.858,Ollama / LangGraph
+Cancelled value in March 2011,34372.28,34372.28,True,3.369,Ollama + rule correction / LangGraph
+Show gross sales in November 2011,1509496.33,1509496.33,True,3.233,Ollama / LangGraph
+How many orders in November 2011,2769,2769,True,3.141,Ollama + rule correction / LangGraph
+Total units sold in November 2011,754507,754507,True,2.911,Ollama / LangGraph
+Distinct customers in November 2011,1664,1664,True,2.773,Ollama / LangGraph
+Cancelled value in November 2011,47740.08,47740.08,True,2.829,Ollama + rule correction / LangGraph
+Show gross sales in Australia,138521.31,138521.31,True,2.46,Ollama / LangGraph
+How many orders in Australia,57,57,True,2.462,Ollama / LangGraph
+Total units sold in Australia,83901,83901,True,2.364,Ollama / LangGraph
+Distinct customers in Australia,9,9,True,2.488,Ollama / LangGraph
+Cancelled value in Australia,1444.04,1444.04,True,2.536,Ollama / LangGraph
+Show gross sales in Belgium,41196.34,41196.34,True,2.402,Ollama / LangGraph
+How many orders in Belgium,98,98,True,2.501,Ollama / LangGraph
+Total units sold in Belgium,23237,23237,True,2.376,Ollama / LangGraph
+Distinct customers in Belgium,25,25,True,2.543,Ollama / LangGraph
+Cancelled value in Belgium,285.38,285.38,True,2.569,Ollama / LangGraph
+Show gross sales in France,209715.11,209715.11,True,2.595,Ollama / LangGraph
+How many orders in France,392,392,True,2.807,Ollama / LangGraph
+Total units sold in France,112103,112103,True,2.879,Ollama / LangGraph
+Distinct customers in France,87,87,True,3.446,Ollama / LangGraph
+Cancelled value in France,12311.21,12311.21,True,2.474,Ollama / LangGraph
+Show gross sales in Germany,228867.14,228867.14,True,2.565,Ollama / LangGraph
+How many orders in Germany,457,457,True,2.398,Ollama / LangGraph
+Total units sold in Germany,119261,119261,True,2.272,Ollama / LangGraph
+Distinct customers in Germany,94,94,True,2.455,Ollama / LangGraph
+Cancelled value in Germany,7168.93,7168.93,True,2.383,Ollama / LangGraph
+Show gross sales in Netherlands,285446.34,285446.34,True,2.32,Ollama / LangGraph
+How many orders in Netherlands,94,94,True,2.343,Ollama / LangGraph
+Total units sold in Netherlands,200361,200361,True,2.375,Ollama / LangGraph
+Distinct customers in Netherlands,9,9,True,2.388,Ollama / LangGraph
+Cancelled value in Netherlands,784.8,784.8,True,2.574,Ollama / LangGraph
+Show gross sales in Norway,36165.44,36165.44,True,2.328,Ollama / LangGraph
+How many orders in Norway,36,36,True,2.272,Ollama / LangGraph
+Total units sold in Norway,19336,19336,True,2.371,Ollama / LangGraph
+Distinct customers in Norway,10,10,True,2.477,Ollama / LangGraph
+Cancelled value in Norway,1001.98,1001.98,True,2.38,Ollama / LangGraph
+Show gross sales in Spain,61577.11,61577.11,True,2.282,Ollama / LangGraph
+How many orders in Spain,90,90,True,2.314,Ollama / LangGraph
+Total units sold in Spain,27940,27940,True,2.317,Ollama / LangGraph
+Distinct customers in Spain,30,30,True,2.336,Ollama / LangGraph
+Cancelled value in Spain,6802.53,6802.53,True,2.374,Ollama / LangGraph
+Show gross sales in United Kingdom,9025222.08,9025222.08,True,2.509,Ollama / LangGraph
+How many orders in United Kingdom,18019,18019,True,2.547,Ollama / LangGraph
+Total units sold in United Kingdom,4662390,4662390,True,2.501,Ollama / LangGraph
+Distinct customers in United Kingdom,3920,3920,True,2.802,Ollama / LangGraph
+Cancelled value in United Kingdom,815291.6,815291.6,True,2.85,Ollama / LangGraph

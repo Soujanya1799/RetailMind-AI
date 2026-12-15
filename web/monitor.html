@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RetailMind · Monitor</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/plot.js"></script>
+    <script defer src="/csv.js"></script>
+    <script defer src="/monitor.js"></script>
+    <style>
+      main {
+        display: block;
+        max-width: 1450px;
+      }
+      .panel {
+        overflow: auto;
+      }
+      .title h1 {
+        flex: 1;
+        margin-bottom: 0;
+      }
+      #metrics,
+      #host {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin: 14px 0;
+      }
+      .stat {
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--paper);
+      }
+      .stat b {
+        display: block;
+        font-size: 23px;
+      }
+      .stat span {
+        font-size: 12px;
+        color: var(--dim);
+      }
+      #metrics .stat:first-child {
+        background: #10594f;
+        color: white;
+      }
+      #metrics .stat:first-child span {
+        color: #e1fff9;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin: 18px 0;
+      }
+      #trend {
+        height: 230px;
+      }
+      .badge {
+        font-weight: bold;
+        color: var(--accent);
+      }
+      #notice {
+        color: var(--accent);
+      }
+      #recent {
+        max-height: 450px;
+        overflow: auto;
+      }
+      #recent th {
+        position: sticky;
+        top: 0;
+        background: var(--paper);
+      }
+      .warn {
+        color: #b75c19;
+        font-weight: bold;
+      }
+      button.active {
+        background: #10594f;
+        color: white;
+      }
+      h2 {
+        min-width: 180px;
+      }
+      #benchTable td:first-child {
+        white-space: normal;
+        min-width: 180px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>RetailMind</strong>
+      <nav>
+        <a href="/">Overview</a><a href="/research">EDA &amp; investigations</a
+        ><a href="/predictions">Predictions</a><a href="/reports">Reports</a
+        ><a class="active" href="/monitor">Monitor</a>
+      </nav>
+      <button id="theme">◐ Dark</button>
+    </header>
+    <main>
+      <small>PHASE 9 &nbsp; / &nbsp; LOCAL OBSERVABILITY</small>
+      <div class="title">
+        <h1>Performance monitor</h1>
+        <button id="refresh">Refresh</button
+        ><button class="primary" id="csv">↓ Export CSV</button>
+      </div>
+      <div class="tabs">
+        <button id="live" class="active">Local activity</button
+        ><button id="scores">Model evaluation</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <section id="activity">
+        <div class="title">
+          <h2>Request health</h2>
+          <select aria-label="Operation" id="route">
+            <option value="">All operations</option>
+            <option value="/chat">Chat</option>
+            <option value="/ask">Sidebar</option>
+            <option value="/">Research</option>
+            <option value="/overview">Overview</option>
+            <option value="/report">Reports</option></select
+          ><select id="window" aria-label="Window">
+            <option value="100">Latest 100</option>
+            <option value="20">Latest 20</option>
+            <option value="1000">Latest 1,000</option>
+          </select>
+        </div>
+        <div id="metrics"></div>
+        <div class="panel">
+          <h2>Request latency · milliseconds</h2>
+          <div id="trend"></div>
+        </div>
+        <div id="host"></div>
+        <div class="panel">
+          <h2>Agent &amp; tool timings</h2>
+          <div id="agents"></div>
+          <p>
+            Step times can overlap. SQL counts reflect SELECT execution,
+            including market lookups, not answer correctness.
+          </p>
+        </div>
+        <div class="panel">
+          <h2>Recent operations</h2>
+          <div id="recent"></div>
+          <p>
+            Times are local. Request bodies, query parameters, chat text, file
+            contents and model outputs are excluded from the event log. Clear
+            chat does not remove anonymous counters.
+          </p>
+        </div>
+        <p>
+          Checks cover supported comparison arithmetic and monthly breakdowns.
+          No check means unverified. Passing a check cannot guarantee that the
+          model interpreted the question correctly.
+        </p>
+      </section>
+      <section id="evaluation" hidden>
+        <div class="panel">
+          <h2>Paired evaluation · eight retail questions</h2>
+          <p>
+            Each run compares the first structured plan with a predefined plan.
+            The final result must match both the plan and every ordered value
+            from an independent Python aggregation. All prompts can also be
+            parsed by offline rules.
+          </p>
+          <div id="summary"></div>
+          <p>
+            Timing includes SQL, planning and the first model load. “First plan”
+            is exact match before correction. Failed requests count against the
+            overall rate. Token counts are reported by Ollama and may reflect
+            prompt caching.
+          </p>
+        </div>
+        <div class="panel">
+          <div class="title">
+            <h2>Question results</h2>
+            <select id="which" aria-label="Evaluation model">
+              <option value="">All models</option>
+              <option>offline</option>
+              <option>qwen2.5:1.5b</option>
+              <option>qwen2.5:7b</option>
+            </select>
+          </div>
+          <div id="benchTable"></div>
+        </div>
+        <p>
+          These are fixed regression cases, not a general measure of
+          hallucination or accuracy. Bundled measurements were taken on a Linux
+          CPU. Run evaluate.py to replace each model’s results locally.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
