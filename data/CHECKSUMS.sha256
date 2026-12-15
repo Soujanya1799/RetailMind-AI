@@ -1,0 +1,3 @@
+# SHA-256 checksums for RetailMind packaged data
+# Verify: sha256sum -c data/CHECKSUMS.sha256
+f8d45d49076f36b8ad652f00f02cf9f99641ad1cc5d13f6d272678ff799299d6  data/retail.db.gz
