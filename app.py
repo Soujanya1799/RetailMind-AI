@@ -14,6 +14,7 @@ examples = {
 }
 from analyst import ask
 from team import investigate, MONTHS
+import sandbox
 
 
 def analyse(q):
@@ -138,6 +139,15 @@ class Handler(BaseHTTPRequestHandler):
                 json.dumps(dict(markets=markets(), model=DEFAULT_MODEL)).encode(),
                 "application/json",
             )
+        if path == "/sandbox":
+            from urllib.parse import parse_qs, urlsplit
+
+            qs = parse_qs(urlsplit(self.path).query)
+            try:
+                result = sandbox.get_session(qs.get("token", [""])[0])
+            except Exception as e:
+                return self.send(json.dumps({"error": str(e)}).encode(), "application/json")
+            return self.send(json.dumps(result).encode(), "application/json")
         files = {
             "/monitor": "monitor.html",
             "/monitor.js": "monitor.js",
@@ -146,6 +156,8 @@ class Handler(BaseHTTPRequestHandler):
             "/threads.js": "threads.js",
             "/predictions": "predictions.html",
             "/predict.js": "predict.js",
+            "/dataset": "dataset.html",
+            "/dataset.js": "dataset.js",
             "/snapshot.json": "snapshot.json",
             "/": "index.html",
             "/research": "research.html",
@@ -190,6 +202,46 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(json.dumps(dict(error=str(e))).encode())
                 return
         try:
+            if self.path in ("/sandbox/load", "/sandbox/ask", "/sandbox/drop"):
+                length = int(self.headers["Content-Length"])
+                # Uploads may be larger (base64 of up to 10 MB).
+                limit = sandbox.MAX_BYTES * 2 + 65536 if self.path == "/sandbox/load" else 12288
+                if not 0 < length <= limit:
+                    raise ValueError("Request body too large.")
+                payload = json.loads(self.rfile.read(length))
+                with query_lock:
+                    if self.path == "/sandbox/load":
+                        if payload.get("path"):
+                            # Trusted local path for tests / CLI only.
+                            result = sandbox.load_path(payload["path"])
+                        elif payload.get("content_b64") is not None:
+                            result = sandbox.load_b64(
+                                payload.get("filename") or "upload.csv",
+                                payload["content_b64"],
+                            )
+                        elif payload.get("csv_text") is not None:
+                            result = sandbox.load_bytes(
+                                payload.get("filename") or "upload.csv",
+                                str(payload["csv_text"]).encode("utf-8"),
+                            )
+                        else:
+                            raise ValueError("Provide content_b64, csv_text or path.")
+                    elif self.path == "/sandbox/ask":
+                        model = payload.get("model", "")
+                        if model not in MODELS:
+                            raise ValueError("Unsupported model")
+                        old = os.environ.get("OLLAMA_MODEL")
+                        try:
+                            os.environ["OLLAMA_MODEL"] = model
+                            result = sandbox.ask(payload["token"], payload["q"])
+                        finally:
+                            if old is None:
+                                os.environ.pop("OLLAMA_MODEL", None)
+                            else:
+                                os.environ["OLLAMA_MODEL"] = old
+                    else:
+                        result = sandbox.drop_session(payload.get("token", ""))
+                return self.send(json.dumps(result).encode(), "application/json")
             payload = json.loads(self.rfile.read(min(int(self.headers["Content-Length"]), 12288)))
             if self.path == "/overview":
                 result = overview(payload["start"], payload["end"], payload["country"])

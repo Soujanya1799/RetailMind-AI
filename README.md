@@ -44,11 +44,27 @@ Open **EDA & investigations** to compare October and November 2011. Gross sales 
 | Workspace | Implementation | Boundary |
 | --- | --- | --- |
 | Overview and chat | Parameterised SQLite queries, structured model plans and browser-local context | Overview filters and chat scope are independent |
+| Dataset SQL (V2) | Upload CSV / SQLite / XLSX → sandbox schema inspect → plan → parameterised SQL | Separate from UCI ledger; single-table aggregates; session TTL 1 hour |
 | Investigations | Sequential LangGraph supervisor, planning, sales, quality, attribution and critic steps | Two complete months, all markets, gross sales |
-| File explorer | Browser-side CSV and first-sheet XLSX aggregation | No LLM access to uploaded files |
+| File explorer | Browser-side CSV and first-sheet XLSX aggregation | No LLM access to uploaded files; no server SQL |
 | Predictions | Time-based evaluation, segmentation, risk scoring, anomalies and basket pairs | Precomputed historical scenarios |
 | Reports | PDF, PPTX and XLSX from the same snapshot | Qwen can rank verified findings. Templates supply the wording |
 | Monitor | Timing, token usage, SQL outcomes, checks and benchmark results | Targeted checks cannot establish general factual accuracy |
+
+## Version 2 — item 1: arbitrary dataset Text-to-SQL
+
+Open [Dataset SQL](http://127.0.0.1:8765/dataset) after starting the app. This workspace is separate from UCI Overview and from the browser-only File explorer.
+
+1. Upload a UTF-8 CSV, SQLite (`.sqlite` / `.db`) or first-sheet XLSX (optional; needs `openpyxl`), or click **Use sample.csv**.
+2. Inspect the detected tables, column kinds and sample values.
+3. Ask with **Offline rules** (default) or a local Qwen model. Example on `sample.csv`: `Top 5 Region by sum of Revenue`.
+4. Expand **Inspect SQL** to see the compiled parameterised `SELECT` and the structured plan.
+
+**Safety model (same as UCI):** the model or rules emit a JSON plan only. Python validates identifiers against the uploaded schema whitelist and compiles parameterised SQL. Raw model SQL is never executed. Sandbox databases are read-only and expire after one hour (max eight concurrent sessions, 10 MB / 50k rows / 100 columns).
+
+**Offline limits:** rules match column names and low-cardinality filter values in the question. Supported metrics: `count`, `sum`, `avg`, `min`, `max`, `count_distinct`, with optional group-by, equality filter and top-N. No joins, unions, window functions, multi-table plans, comparisons or write statements. Ambiguous wording should name columns explicitly. XLSX requires `python -m pip install openpyxl` (also listed in `data-requirements.txt`).
+
+**UCI path unchanged:** Overview, investigations, predictions and reports still use `retail.db` only.
 
 ## What the benchmark showed
 
@@ -77,6 +93,7 @@ The 50-question benchmark and the eight-case comparison are separate. To rerun m
 | Location | Purpose |
 | --- | --- |
 | app.py, dashboard.py, analyst.py | HTTP routes, KPIs and validated SQL |
+| sandbox.py, web/dataset.* | V2 arbitrary-dataset load, schema inspect and Text-to-SQL |
 | team.py, conversation.py, eda.py | Investigation workflow, context and statistics |
 | train.py, insights.py, snapshot.json | Training and saved predictions |
 | reports.py, report_api.py | Report composition, preview and downloads |
