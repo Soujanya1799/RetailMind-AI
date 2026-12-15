@@ -1,0 +1,25 @@
+{
+  "connections": [
+    {
+      "id": "demo_sqlite",
+      "name": "Demo SQLite (sample path)",
+      "driver": "sqlite",
+      "path": "data/demo_sales.sqlite",
+      "readonly": true,
+      "description": "Copy connections.example.json to connections.local.json and point path at a real .sqlite file."
+    },
+    {
+      "id": "mssql_local",
+      "name": "Local SQL Server",
+      "driver": "mssql",
+      "host": "127.0.0.1",
+      "port": 1433,
+      "database": "RetailDemo",
+      "user": "sa",
+      "password_env": "RETAIL_CONN_MSSQL_LOCAL_PASSWORD",
+      "driver_lib": "pymssql",
+      "readonly": true,
+      "description": "Set RETAIL_CONN_MSSQL_LOCAL_PASSWORD in .env. See docs/V2_CONNECTIONS.md and compose.mssql.yaml."
+    }
+  ]
+}

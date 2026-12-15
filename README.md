@@ -45,6 +45,7 @@ Open **EDA & investigations** to compare October and November 2011. Gross sales 
 | --- | --- | --- |
 | Overview and chat | Parameterised SQLite queries, structured model plans and browser-local context | Overview filters and chat scope are independent |
 | Dataset SQL (V2) | Upload CSV / SQLite / XLSX → sandbox schema inspect → plan → parameterised SQL | Separate from UCI ledger; single-table aggregates; session TTL 1 hour |
+| Connections (V2) | Registry of SQLite files + MSSQL; schema inspect → plan → parameterised SQL | Secrets via `.env` / `password_env`; UCI + `/dataset` upload unchanged |
 | Investigations | Sequential LangGraph supervisor, planning, sales, quality, attribution and critic steps | Two complete months, all markets, gross sales |
 | File explorer | Browser-side CSV and first-sheet XLSX aggregation | No LLM access to uploaded files; no server SQL |
 | Predictions | Time-based evaluation, segmentation, risk scoring, anomalies and basket pairs | Precomputed historical scenarios |
@@ -65,6 +66,17 @@ Open [Dataset SQL](http://127.0.0.1:8765/dataset) after starting the app. This w
 **Offline limits:** rules match column names and low-cardinality filter values in the question. Supported metrics: `count`, `sum`, `avg`, `min`, `max`, `count_distinct`, with optional group-by, equality filter and top-N. No joins, unions, window functions, multi-table plans, comparisons or write statements. Ambiguous wording should name columns explicitly. XLSX requires `python -m pip install openpyxl` (also listed in `data-requirements.txt`).
 
 **UCI path unchanged:** Overview, investigations, predictions and reports still use `retail.db` only.
+
+## Version 2 — item 2: multiple database connections
+
+Open [Connections](http://127.0.0.1:8765/connections) after starting the app. Register additional SQLite files or Microsoft SQL Server targets, inspect schema, and ask the same class of aggregate questions as Dataset SQL.
+
+1. Built-in **UCI Online Retail** always maps to `retail.db`.
+2. Copy `connections.example.json` → `connections.local.json` and set passwords only in `.env` (see `password_env`). Or use **Add connection** in the UI (optional persist of metadata; passwords stay in memory / env).
+3. MSSQL: `pip install -r db-requirements.txt` (default `pymssql`; `pyodbc` optional). Optional local server: `docker compose -f compose.mssql.yaml up -d`.
+4. Ask e.g. `Top 5 Country by sum of Quantity` on UCI, or column names from your selected schema. Expand **Inspect SQL**.
+
+Details: [docs/V2_CONNECTIONS.md](docs/V2_CONNECTIONS.md). Dataset SQL file upload remains at `/dataset`.
 
 ## What the benchmark showed
 
@@ -94,6 +106,7 @@ The 50-question benchmark and the eight-case comparison are separate. To rerun m
 | --- | --- |
 | app.py, dashboard.py, analyst.py | HTTP routes, KPIs and validated SQL |
 | sandbox.py, web/dataset.* | V2 arbitrary-dataset load, schema inspect and Text-to-SQL |
+| connections.py, web/connections.* | V2 multi-DB registry (SQLite + MSSQL), schema inspect and Text-to-SQL |
 | team.py, conversation.py, eda.py | Investigation workflow, context and statistics |
 | train.py, insights.py, snapshot.json | Training and saved predictions |
 | reports.py, report_api.py | Report composition, preview and downloads |

@@ -2,6 +2,10 @@
 
 Open `/dataset`. Upload CSV, SQLite or optional XLSX into a temporary sandbox, inspect the schema, then ask aggregate questions. Offline rules work without Ollama. Plans compile to parameterised SELECT only against the uploaded whitelist. Limits: 10 MB, 50k rows, 100 columns, one-hour session TTL, single-table aggregates (no joins). UCI Overview and `retail.db` are unchanged. Browser File explorer remains separate and client-side. Details: [V2_DATASET_SQL.md](V2_DATASET_SQL.md). Tests: `tests/test_sandbox.py`.
 
+### Multiple database connections (V2 item 2)
+
+Open `/connections`. Select the built-in UCI SQLite ledger or register additional SQLite files and MSSQL servers. Schema inspect and Text-to-SQL reuse the sandbox planner with dialect-aware compilation. Secrets use `.env` / `password_env` (and optional in-memory session passwords); `connections.local.json` is gitignored. Optional Docker SQL Server: `compose.mssql.yaml`. Details: [V2_CONNECTIONS.md](V2_CONNECTIONS.md). Tests: `tests/test_connections.py`.
+
 # RetailMind | Phase 9 • Monitoring and model evaluation
 
 Extract the entire archive to a writable folder, then run StartOffline.cmd or one AI launcher. Open http://127.0.0.1:8765/monitor. The first launch requires internet to install dependencies including psutil. For an existing environment, use python -m pip install -r report-requirements.txt. No hosted monitoring service or API key is needed.

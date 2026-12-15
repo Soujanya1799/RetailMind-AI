@@ -7,6 +7,7 @@ flowchart TD
   UI["Browser"] -->|Retail question| API["Python HTTP server"]
   UI -->|CSV or XLSX| Local["Browser only File explorer"]
   UI -->|Dataset SQL upload| SandboxAPI["/sandbox load ask"]
+  UI -->|Connections| ConnAPI["/connections ask"]
   API --> Context["Validate chat context"]
   Context -->|Single report| Plan["Plan and validate"]
   Context -->|Two months| Team["Investigation supervisor"]
@@ -19,6 +20,9 @@ flowchart TD
   SandboxAPI --> SandPlan["Schema plan validate"]
   SandPlan --> SandSQL["Parameterised SELECT"]
   SandSQL --> SandDB[("Temp sandbox DB")]
+  ConnAPI --> ConnReg["Connection registry"]
+  ConnReg --> ConnSQL["Dialect parameterised SELECT"]
+  ConnSQL --> ConnDB[("SQLite files / MSSQL")]
   API --> Logs[("monitor.sqlite")]
   API --> Reports["Report builder"]
   Reports --> Snapshot["Historical snapshot"]
@@ -26,6 +30,8 @@ flowchart TD
 ~~~
 
 Version 2 Dataset SQL (`sandbox.py`, `/dataset`) reuses the plan → validate → parameterised SQL pattern on an uploaded schema. It does not modify `retail.db`. See [V2_DATASET_SQL.md](V2_DATASET_SQL.md).
+
+Version 2 Connections (`connections.py`, `/connections`) registers SQLite and MSSQL targets with secrets via `.env` / `password_env`. See [V2_CONNECTIONS.md](V2_CONNECTIONS.md).
 
 ## Investigation path
 

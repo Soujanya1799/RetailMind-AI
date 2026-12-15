@@ -1,0 +1,33 @@
+# Optional Microsoft SQL Server for local V2 connection demos.
+# Not started by the default compose stack.
+#
+#   docker compose -f compose.mssql.yaml up -d
+#   # wait for healthy, then create a demo table (see docs/V2_CONNECTIONS.md)
+#
+# Default SA password is for local loopback demos only — change it and put the
+# real secret in .env as RETAIL_CONN_MSSQL_LOCAL_PASSWORD (never commit .env).
+
+name: retailmind-mssql
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    ports:
+      - "127.0.0.1:1433:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-RetailMind_Demo_1}"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  mssql_data:

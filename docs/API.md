@@ -10,8 +10,11 @@ Base URL `http://127.0.0.1:8765`. POST requests require `Content-Type: applicati
 | /config | markets array and default model |
 | /snapshot.json | Precomputed weekly series, risk, segments, flags and item pairs |
 | /metrics | Latest 1,000 local events, benchmark cases and resource readings |
-| /, /dataset, /research, /predictions, /reports, /monitor | Browser pages |
+| /, /dataset, /connections, /research, /predictions, /reports, /monitor | Browser pages |
 | /sandbox?token=… | Active sandbox session metadata and schema |
+| /connections/list | Registered connections (no passwords) |
+| /connections/{id}/schema | Schema inspect for a connection |
+| /connections/{id}/test | Connectivity probe |
 
 ## POST requests
 
@@ -24,6 +27,10 @@ Base URL `http://127.0.0.1:8765`. POST requests require `Content-Type: applicati
 | /sandbox/load | {"filename":"sample.csv","content_b64":"…"} | Create sandbox DB; returns token + schema. Also accepts `csv_text` or project-relative `path` for local demos/tests. |
 | /sandbox/ask | {"token":"…","q":"Top 5 Region by sum of Revenue","model":""} | Plan → validate → parameterised SQL on the uploaded schema |
 | /sandbox/drop | {"token":"…"} | Delete the sandbox session and temp database |
+| /connections/add | {"id":"demo","name":"Demo","driver":"sqlite","path":"…","persist":false} | Register SQLite or MSSQL (`password` is memory-only; use `password_env` for `.env`) |
+| /connections/remove | {"id":"demo","persist":true} | Remove a non-builtin connection |
+| /connections/password | {"id":"mssql_local","password":"…"} | Set in-memory MSSQL password (never written to disk) |
+| /connections/ask | {"id":"uci","q":"Top 5 Country by sum of Quantity","model":""} | Plan → validate → parameterised SQL on the selected connection |
 | /report | {"a":"2011-10","b":"2011-11","market":"","template":"management","ai":false} | Preview, sheet list, page descriptions and a temporary ticket |
 | /report | {"ticket":"replace-with-preview-ticket","ext":"pdf"} | Binary attachment. Also accepts pptx, xlsx and zip. |
 
@@ -53,7 +60,7 @@ second = post("/chat", {"model": "", "q": "Compare it with France",
 print(second["aligned"])  # code, Germany, France, France minus Germany
 ~~~
 
-The Overview **File explorer** stays browser-only and does not call these routes. **Dataset SQL** (`/dataset`) uses `/sandbox/*` and never writes to `retail.db`. The optional chat appendix is sent only when selected in Reports.
+The Overview **File explorer** stays browser-only and does not call these routes. **Dataset SQL** (`/dataset`) uses `/sandbox/*` and never writes to `retail.db`. **Connections** (`/connections`) uses `/connections/*` against the local registry; passwords are not returned by the API. The optional chat appendix is sent only when selected in Reports.
 
 ## Sandbox example
 
