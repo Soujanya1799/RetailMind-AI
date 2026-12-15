@@ -2,6 +2,7 @@
 !*.py
 !requirements.txt
 !report-requirements.txt
+!api-requirements.txt
 !NOTICE.md
 !web/
 !web/**
