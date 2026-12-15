@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RetailMind · Dataset SQL</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/dataset.js"></script>
+    <style>
+      main.dataset {
+        display: block;
+        max-width: 1100px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 18px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel h2 {
+        margin: 0 0 10px;
+      }
+      #schema {
+        overflow: auto;
+        max-height: 420px;
+      }
+      #schema table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      #schema th,
+      #schema td {
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        padding: 6px 8px;
+        vertical-align: top;
+      }
+      #schema code {
+        font-size: 12px;
+      }
+      #answer {
+        overflow: auto;
+      }
+      #answer table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      #answer th,
+      #answer td {
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        padding: 7px 8px;
+      }
+      #sql details {
+        margin-top: 12px;
+      }
+      #sql pre {
+        white-space: pre-wrap;
+        background: var(--tint);
+        padding: 10px 12px;
+        border-radius: 8px;
+        overflow: auto;
+      }
+      .hint {
+        color: var(--dim);
+        margin: 8px 0 0;
+      }
+      #askbox {
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      #askbox textarea {
+        width: 100%;
+        min-height: 88px;
+        resize: vertical;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="30" height="30" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="#147566" />
+          <path
+            d="M8 23V15M16 23V8M24 23V12"
+            stroke="white"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >RetailMind</strong
+      >
+      <nav>
+        <a href="/">Overview</a><a href="/dataset" class="active">Dataset SQL</a
+        ><a href="/research">EDA &amp; investigations</a
+        ><a href="/predictions">Predictions</a><a href="/reports">Reports</a
+        ><a href="/monitor">Monitor</a>
+      </nav>
+      <button id="theme">◐ Dark</button>
+    </header>
+    <main class="dataset">
+      <small>VERSION 2 · ARBITRARY DATASET</small>
+      <h1>Dataset Text-to-SQL</h1>
+      <p class="hint">
+        Upload CSV, SQLite or XLSX into a temporary sandbox. Questions use the
+        same structured plan → validate → parameterised SQL path as UCI Overview,
+        against <em>your</em> schema. The UCI ledger is untouched.
+      </p>
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Load data</h2>
+          <div class="actions">
+            <input
+              type="file"
+              id="file"
+              accept=".csv,.sqlite,.db,.xlsx"
+            />
+            <button type="button" id="sample">Use sample.csv</button>
+            <button type="button" id="clear" disabled>Clear sandbox</button>
+          </div>
+          <p class="hint">
+            Limits: 10&nbsp;MB · 50,000 rows · 100 columns · session expires in
+            1&nbsp;hour. Offline rules work without Ollama. XLSX needs
+            <code>openpyxl</code>.
+          </p>
+          <p id="status" role="status"></p>
+          <div id="schema" hidden></div>
+        </section>
+        <section class="panel">
+          <h2>2. Ask</h2>
+          <label
+            >Local model
+            <select id="model" aria-label="Local model">
+              <option value="">Offline rules</option>
+              <option value="qwen2.5:1.5b">Qwen 2.5 · 1.5B</option>
+              <option value="qwen2.5:7b">Qwen 2.5 · 7B</option>
+            </select></label
+          >
+          <form id="askbox">
+            <textarea
+              id="question"
+              maxlength="400"
+              required
+              placeholder="e.g. Top 5 Region by sum of Revenue"
+              disabled
+            ></textarea>
+            <div class="actions">
+              <button class="primary" id="ask" disabled>Analyse</button>
+            </div>
+          </form>
+          <details id="ideas" open>
+            <summary>Suggested questions</summary>
+            <div id="suggest" class="actions"></div>
+          </details>
+          <div id="answer" hidden></div>
+          <div id="sql" hidden></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

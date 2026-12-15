@@ -5,7 +5,8 @@ A single Python process serves the web UI. The optional language model proposes 
 ~~~mermaid
 flowchart TD
   UI["Browser"] -->|Retail question| API["Python HTTP server"]
-  UI -->|CSV or XLSX| Local["Browser only"]
+  UI -->|CSV or XLSX| Local["Browser only File explorer"]
+  UI -->|Dataset SQL upload| SandboxAPI["/sandbox load ask"]
   API --> Context["Validate chat context"]
   Context -->|Single report| Plan["Plan and validate"]
   Context -->|Two months| Team["Investigation supervisor"]
@@ -15,11 +16,16 @@ flowchart TD
   Team --> Queries["Ledger and group queries"]
   Queries --> DB[("Read-only retail.db")]
   SQL --> DB
+  SandboxAPI --> SandPlan["Schema plan validate"]
+  SandPlan --> SandSQL["Parameterised SELECT"]
+  SandSQL --> SandDB[("Temp sandbox DB")]
   API --> Logs[("monitor.sqlite")]
   API --> Reports["Report builder"]
   Reports --> Snapshot["Historical snapshot"]
   Reports --> DB
 ~~~
+
+Version 2 Dataset SQL (`sandbox.py`, `/dataset`) reuses the plan → validate → parameterised SQL pattern on an uploaded schema. It does not modify `retail.db`. See [V2_DATASET_SQL.md](V2_DATASET_SQL.md).
 
 ## Investigation path
 

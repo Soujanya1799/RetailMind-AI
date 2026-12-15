@@ -18,3 +18,12 @@ Use a clean browser profile. Start the app, open the dashboard and check /health
 ## If the interviewer asks for live verification
 
 Open a terminal in the project environment and run `python smoke.py` while the server is running. Then show tests/test_conversation.py for independent SQL checks, tests/test_team.py for the withheld-report path, and evaluate.py for the reference aggregation.
+
+## V2 Dataset SQL (optional add-on)
+
+1. Open http://127.0.0.1:8765/dataset (nav: **Dataset SQL**).
+2. Click **Use sample.csv** (or upload your own CSV/SQLite).
+3. With **Offline rules**, ask `Top 5 Region by sum of Revenue`, then expand **Inspect SQL**.
+4. Optionally upload a small SQLite file and repeat with column names from the schema panel.
+
+Say: “Same plan → validate → parameterised SQL pipeline as UCI Overview, but the schema comes from the upload. The retail ledger is untouched.”

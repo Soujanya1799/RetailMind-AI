@@ -10,7 +10,8 @@ Base URL `http://127.0.0.1:8765`. POST requests require `Content-Type: applicati
 | /config | markets array and default model |
 | /snapshot.json | Precomputed weekly series, risk, segments, flags and item pairs |
 | /metrics | Latest 1,000 local events, benchmark cases and resource readings |
-| /, /research, /predictions, /reports, /monitor | Browser pages |
+| /, /dataset, /research, /predictions, /reports, /monitor | Browser pages |
+| /sandbox?token=… | Active sandbox session metadata and schema |
 
 ## POST requests
 
@@ -20,10 +21,13 @@ Base URL `http://127.0.0.1:8765`. POST requests require `Content-Type: applicati
 | /ask | {"q":"Monthly orders in Germany","model":""} | Standalone analysis with columns, notes and SQL where applicable |
 | /chat | {"q":"Top 10 products by revenue","model":"","memory":{}} | Answer and compact memory for the next turn |
 | / | "Run EDA" | Research interface using the launcher's default model |
+| /sandbox/load | {"filename":"sample.csv","content_b64":"…"} | Create sandbox DB; returns token + schema. Also accepts `csv_text` or project-relative `path` for local demos/tests. |
+| /sandbox/ask | {"token":"…","q":"Top 5 Region by sum of Revenue","model":""} | Plan → validate → parameterised SQL on the uploaded schema |
+| /sandbox/drop | {"token":"…"} | Delete the sandbox session and temp database |
 | /report | {"a":"2011-10","b":"2011-11","market":"","template":"management","ai":false} | Preview, sheet list, page descriptions and a temporary ticket |
 | /report | {"ticket":"replace-with-preview-ticket","ext":"pdf"} | Binary attachment. Also accepts pptx, xlsx and zip. |
 
-Model values are an empty string for rules, qwen2.5:1.5b or qwen2.5:7b. Queries must be 1–400 characters. Retail requests are capped at 12,288 bytes. Check for an error field even when HTTP status is 200. A clarify field indicates a follow-up is required. Report failures return HTTP 400. Preview tickets expire after 15 minutes or eviction from a six-entry cache.
+Model values are an empty string for rules, qwen2.5:1.5b or qwen2.5:7b. Queries must be 1–400 characters. Retail requests are capped at 12,288 bytes. Sandbox uploads may be larger (base64 of files up to 10 MB). Check for an error field even when HTTP status is 200. A clarify field indicates a follow-up is required. Report failures return HTTP 400. Preview tickets expire after 15 minutes or eviction from a six-entry cache. Sandbox sessions expire after one hour.
 
 ## Reproduce a two-turn request
 
@@ -49,4 +53,29 @@ second = post("/chat", {"model": "", "q": "Compare it with France",
 print(second["aligned"])  # code, Germany, France, France minus Germany
 ~~~
 
-Browser uploads and their summaries do not use the retail API. The optional chat appendix is sent only when selected in Reports.
+The Overview **File explorer** stays browser-only and does not call these routes. **Dataset SQL** (`/dataset`) uses `/sandbox/*` and never writes to `retail.db`. The optional chat appendix is sent only when selected in Reports.
+
+## Sandbox example
+
+~~~python
+import json
+from urllib.request import Request, urlopen
+
+def post(path, payload):
+    request = Request("http://127.0.0.1:8765" + path,
+                      data=json.dumps(payload).encode(),
+                      headers={"Content-Type": "application/json"})
+    with urlopen(request, timeout=60) as response:
+        obj = json.load(response)
+    if "error" in obj:
+        raise ValueError(obj["error"])
+    return obj
+
+session = post("/sandbox/load", {"path": "sample.csv"})
+answer = post("/sandbox/ask", {
+    "token": session["token"],
+    "model": "",
+    "q": "Top 5 Region by sum of Revenue",
+})
+print(answer["rows"], answer["sql"])
+~~~

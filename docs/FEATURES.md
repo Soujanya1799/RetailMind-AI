@@ -1,3 +1,7 @@
+# RetailMind | Version 2 • Dataset SQL (item 1)
+
+Open `/dataset`. Upload CSV, SQLite or optional XLSX into a temporary sandbox, inspect the schema, then ask aggregate questions. Offline rules work without Ollama. Plans compile to parameterised SELECT only against the uploaded whitelist. Limits: 10 MB, 50k rows, 100 columns, one-hour session TTL, single-table aggregates (no joins). UCI Overview and `retail.db` are unchanged. Browser File explorer remains separate and client-side. Details: [V2_DATASET_SQL.md](V2_DATASET_SQL.md). Tests: `tests/test_sandbox.py`.
+
 # RetailMind | Phase 9 • Monitoring and model evaluation
 
 Extract the entire archive to a writable folder, then run StartOffline.cmd or one AI launcher. Open http://127.0.0.1:8765/monitor. The first launch requires internet to install dependencies including psutil. For an existing environment, use python -m pip install -r report-requirements.txt. No hosted monitoring service or API key is needed.

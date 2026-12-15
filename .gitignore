@@ -8,6 +8,7 @@ __pycache__/
 /retail.db*
 retail.zip
 monitor.sqlite*
+retailmind_sandbox_*.db
 *.tmp
 *.log
 .vscode/
