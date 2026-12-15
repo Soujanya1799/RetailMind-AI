@@ -6,6 +6,10 @@ Open `/dataset`. Upload CSV, SQLite or optional XLSX into a temporary sandbox, i
 
 Open `/connections`. Select the built-in UCI SQLite ledger or register additional SQLite files and MSSQL servers. Schema inspect and Text-to-SQL reuse the sandbox planner with dialect-aware compilation. Secrets use `.env` / `password_env` (and optional in-memory session passwords); `connections.local.json` is gitignored. Optional Docker SQL Server: `compose.mssql.yaml`. Details: [V2_CONNECTIONS.md](V2_CONNECTIONS.md). Tests: `tests/test_connections.py`.
 
+### Auto dashboard on upload (V2 item 3)
+
+Open `/dataset` and load CSV, SQLite or XLSX (or **Use sample.csv**). The response includes an auto dashboard: column roles, KPI cards and Plotly charts (time series and rankings) with no manual widget layout. Switching table on multi-table SQLite rebuilds the dashboard via `/sandbox/dashboard`. Text-to-SQL ask on the same token is unchanged. Details: [V2_AUTO_DASHBOARD.md](V2_AUTO_DASHBOARD.md). Tests: `tests/test_auto_dashboard.py`.
+
 # RetailMind | Phase 9 • Monitoring and model evaluation
 
 Extract the entire archive to a writable folder, then run StartOffline.cmd or one AI launcher. Open http://127.0.0.1:8765/monitor. The first launch requires internet to install dependencies including psutil. For an existing environment, use python -m pip install -r report-requirements.txt. No hosted monitoring service or API key is needed.

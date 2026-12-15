@@ -46,4 +46,4 @@ Tests: `OLLAMA_MODEL= python -m unittest tests.test_sandbox -v`
 
 ## Out of scope (later V2 items)
 
-Multi-table joins, conversational memory on sandbox sessions, EDA/predictions/reports on uploads, and items 2–9 of the V2 roadmap are not part of this change.
+Multi-table joins, conversational memory on sandbox sessions, EDA/predictions/reports on uploads, and later V2 roadmap items beyond this change. Auto dashboard on the same upload path is item 3 — see [V2_AUTO_DASHBOARD.md](V2_AUTO_DASHBOARD.md).

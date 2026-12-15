@@ -33,6 +33,8 @@ Version 2 Dataset SQL (`sandbox.py`, `/dataset`) reuses the plan â†’ validate â†
 
 Version 2 Connections (`connections.py`, `/connections`) registers SQLite and MSSQL targets with secrets via `.env` / `password_env`. See [V2_CONNECTIONS.md](V2_CONNECTIONS.md).
 
+Version 2 Auto dashboard (`auto_dashboard.py`) profiles sandbox tables after upload and returns KPIs/charts with `/sandbox/load` and `/sandbox/dashboard`. See [V2_AUTO_DASHBOARD.md](V2_AUTO_DASHBOARD.md).
+
 ## Investigation path
 
 ~~~mermaid

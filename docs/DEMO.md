@@ -19,6 +19,13 @@ Use a clean browser profile. Start the app, open the dashboard and check /health
 
 Open a terminal in the project environment and run `python smoke.py` while the server is running. Then show tests/test_conversation.py for independent SQL checks, tests/test_team.py for the withheld-report path, and evaluate.py for the reference aggregation.
 
+## V2 Auto dashboard (optional add-on)
+
+1. Open `/dataset` and click **Use sample.csv**.
+2. Scroll to **Auto dashboard**: confirm row/Revenue KPIs and Month/Region charts.
+3. Ask `Top 5 Region by sum of Revenue` on the same page to show Text-to-SQL still works.
+4. Details: [V2_AUTO_DASHBOARD.md](V2_AUTO_DASHBOARD.md).
+
 ## V2 Dataset SQL (optional add-on)
 
 1. Open http://127.0.0.1:8765/dataset (nav: **Dataset SQL**).

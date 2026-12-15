@@ -11,7 +11,7 @@ Base URL `http://127.0.0.1:8765`. POST requests require `Content-Type: applicati
 | /snapshot.json | Precomputed weekly series, risk, segments, flags and item pairs |
 | /metrics | Latest 1,000 local events, benchmark cases and resource readings |
 | /, /dataset, /connections, /research, /predictions, /reports, /monitor | Browser pages |
-| /sandbox?token=… | Active sandbox session metadata and schema |
+| /sandbox?token=… | Active sandbox session metadata, schema and current auto dashboard |
 | /connections/list | Registered connections (no passwords) |
 | /connections/{id}/schema | Schema inspect for a connection |
 | /connections/{id}/test | Connectivity probe |
@@ -24,8 +24,9 @@ Base URL `http://127.0.0.1:8765`. POST requests require `Content-Type: applicati
 | /ask | {"q":"Monthly orders in Germany","model":""} | Standalone analysis with columns, notes and SQL where applicable |
 | /chat | {"q":"Top 10 products by revenue","model":"","memory":{}} | Answer and compact memory for the next turn |
 | / | "Run EDA" | Research interface using the launcher's default model |
-| /sandbox/load | {"filename":"sample.csv","content_b64":"…"} | Create sandbox DB; returns token + schema. Also accepts `csv_text` or project-relative `path` for local demos/tests. |
+| /sandbox/load | {"filename":"sample.csv","content_b64":"…"} | Create sandbox DB; returns token + schema + `dashboard` (KPIs/charts). Also accepts `csv_text` or project-relative `path` for local demos/tests. |
 | /sandbox/ask | {"token":"…","q":"Top 5 Region by sum of Revenue","model":""} | Plan → validate → parameterised SQL on the uploaded schema |
+| /sandbox/dashboard | {"token":"…","table":"data"} | Rebuild auto dashboard for the session; optional `table` for multi-table uploads |
 | /sandbox/drop | {"token":"…"} | Delete the sandbox session and temp database |
 | /connections/add | {"id":"demo","name":"Demo","driver":"sqlite","path":"…","persist":false} | Register SQLite or MSSQL (`password` is memory-only; use `password_env` for `.env`) |
 | /connections/remove | {"id":"demo","persist":true} | Remove a non-builtin connection |
