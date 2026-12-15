@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RetailMind · Connections</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/connections.js"></script>
+    <style>
+      main.dataset {
+        display: block;
+        max-width: 1100px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        gap: 18px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel h2 {
+        margin: 0 0 10px;
+      }
+      #conn-list {
+        display: grid;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .conn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 12px;
+        background: var(--tint);
+        border-radius: 8px;
+      }
+      .conn-row.active {
+        outline: 2px solid var(--accent, #147566);
+      }
+      .conn-row strong {
+        min-width: 140px;
+      }
+      .conn-row .meta {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      #schema {
+        overflow: auto;
+        max-height: 360px;
+      }
+      #schema table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      #schema th,
+      #schema td,
+      #answer th,
+      #answer td {
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        padding: 6px 8px;
+        vertical-align: top;
+      }
+      #sql pre {
+        white-space: pre-wrap;
+        background: var(--tint);
+        padding: 10px 12px;
+        border-radius: 8px;
+        overflow: auto;
+      }
+      .hint {
+        color: var(--dim);
+        margin: 8px 0 0;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      #addform,
+      #askbox {
+        display: grid;
+        gap: 10px;
+      }
+      #addform label,
+      #askbox label {
+        display: grid;
+        gap: 4px;
+        font-size: 14px;
+      }
+      #addform input,
+      #addform select,
+      #askbox textarea,
+      #askbox select {
+        width: 100%;
+      }
+      #askbox textarea {
+        min-height: 88px;
+        resize: vertical;
+      }
+      .mssql-only[hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="30" height="30" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="#147566" />
+          <path
+            d="M8 23V15M16 23V8M24 23V12"
+            stroke="white"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >RetailMind</strong
+      >
+      <nav>
+        <a href="/">Overview</a><a href="/dataset">Dataset SQL</a
+        ><a href="/connections" class="active">Connections</a
+        ><a href="/research">EDA &amp; investigations</a
+        ><a href="/predictions">Predictions</a><a href="/reports">Reports</a
+        ><a href="/monitor">Monitor</a>
+      </nav>
+      <button id="theme">◐ Dark</button>
+    </header>
+    <main class="dataset">
+      <small>VERSION 2 · MULTIPLE DATABASES</small>
+      <h1>Database connections</h1>
+      <p class="hint">
+        Register SQLite files or Microsoft SQL Server targets, inspect schema, and
+        ask aggregate questions with the same plan → validate → parameterised SQL
+        path as Dataset SQL. Passwords stay in
+        <code>.env</code> / process memory — never in git. UCI Overview and file
+        upload sandbox remain unchanged.
+      </p>
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Select or add</h2>
+          <div id="conn-list" aria-live="polite"></div>
+          <p id="status" role="status" class="hint"></p>
+          <details id="addpanel">
+            <summary>Add connection</summary>
+            <form id="addform">
+              <label
+                >Id
+                <input
+                  id="cid"
+                  required
+                  pattern="[A-Za-z][A-Za-z0-9_-]{0,63}"
+                  placeholder="demo_sqlite"
+              /></label>
+              <label>Name <input id="cname" required placeholder="Demo SQLite" /></label>
+              <label
+                >Driver
+                <select id="driver">
+                  <option value="sqlite">SQLite file</option>
+                  <option value="mssql">Microsoft SQL Server</option>
+                </select></label
+              >
+              <label class="sqlite-only"
+                >Path (project-relative or absolute)
+                <input id="cpath" placeholder="sample data path or retail.db"
+              /></label>
+              <label class="mssql-only" hidden
+                >Host <input id="chost" value="127.0.0.1"
+              /></label>
+              <label class="mssql-only" hidden
+                >Port <input id="cport" type="number" value="1433"
+              /></label>
+              <label class="mssql-only" hidden
+                >Database <input id="cdb" placeholder="RetailDemo"
+              /></label>
+              <label class="mssql-only" hidden
+                >User <input id="cuser" placeholder="sa"
+              /></label>
+              <label class="mssql-only" hidden
+                >Password env var
+                <input id="cpwenv" placeholder="RETAIL_CONN_DEMO_PASSWORD"
+              /></label>
+              <label class="mssql-only" hidden
+                >Session password (memory only, optional)
+                <input id="cpassword" type="password" autocomplete="off"
+              /></label>
+              <label class="mssql-only" hidden
+                >Python driver
+                <select id="clib">
+                  <option value="pymssql">pymssql</option>
+                  <option value="pyodbc">pyodbc (ODBC)</option>
+                </select></label
+              >
+              <label class="actions"
+                ><input type="checkbox" id="persist" /> Save metadata to
+                connections.local.json (no password)</label
+              >
+              <div class="actions">
+                <button class="primary" type="submit">Add &amp; test</button>
+              </div>
+            </form>
+          </details>
+          <div id="schema" hidden></div>
+        </section>
+        <section class="panel">
+          <h2>2. Ask</h2>
+          <label
+            >Local model
+            <select id="model" aria-label="Local model">
+              <option value="">Offline rules</option>
+              <option value="qwen2.5:1.5b">Qwen 2.5 · 1.5B</option>
+              <option value="qwen2.5:7b">Qwen 2.5 · 7B</option>
+            </select></label
+          >
+          <form id="askbox">
+            <textarea
+              id="question"
+              maxlength="400"
+              required
+              placeholder="e.g. Top 5 Country by sum of Quantity"
+              disabled
+            ></textarea>
+            <div class="actions">
+              <button class="primary" id="ask" disabled>Analyse</button>
+              <button type="button" id="refresh" disabled>Re-inspect</button>
+            </div>
+          </form>
+          <details id="ideas" open>
+            <summary>Suggested questions</summary>
+            <div id="suggest" class="actions"></div>
+          </details>
+          <div id="answer" hidden></div>
+          <div id="sql" hidden></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

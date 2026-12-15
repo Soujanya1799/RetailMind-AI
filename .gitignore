@@ -5,6 +5,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+connections.local.json
 /retail.db*
 retail.zip
 monitor.sqlite*

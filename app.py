@@ -15,6 +15,7 @@ examples = {
 from analyst import ask
 from team import investigate, MONTHS
 import sandbox
+import connections
 
 
 def analyse(q):
@@ -148,6 +149,27 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self.send(json.dumps({"error": str(e)}).encode(), "application/json")
             return self.send(json.dumps(result).encode(), "application/json")
+        if path == "/connections/list":
+            try:
+                result = connections.list_connections()
+            except Exception as e:
+                return self.send(json.dumps({"error": str(e)}).encode(), "application/json")
+            return self.send(json.dumps(result).encode(), "application/json")
+        if path.startswith("/connections/") and path != "/connections.js":
+            from urllib.parse import unquote, urlsplit
+
+            parts = [p for p in urlsplit(self.path).path.split("/") if p]
+            # /connections/{id}/schema or /connections/{id}/test
+            try:
+                if len(parts) == 3 and parts[2] == "schema":
+                    result = connections.inspect_schema(unquote(parts[1]))
+                elif len(parts) == 3 and parts[2] == "test":
+                    result = connections.test_connection(unquote(parts[1]))
+                else:
+                    return self.send_error(404)
+            except Exception as e:
+                return self.send(json.dumps({"error": str(e)}).encode(), "application/json")
+            return self.send(json.dumps(result).encode(), "application/json")
         files = {
             "/monitor": "monitor.html",
             "/monitor.js": "monitor.js",
@@ -158,6 +180,8 @@ class Handler(BaseHTTPRequestHandler):
             "/predict.js": "predict.js",
             "/dataset": "dataset.html",
             "/dataset.js": "dataset.js",
+            "/connections": "connections.html",
+            "/connections.js": "connections.js",
             "/snapshot.json": "snapshot.json",
             "/": "index.html",
             "/research": "research.html",
@@ -241,6 +265,43 @@ class Handler(BaseHTTPRequestHandler):
                                 os.environ["OLLAMA_MODEL"] = old
                     else:
                         result = sandbox.drop_session(payload.get("token", ""))
+                return self.send(json.dumps(result).encode(), "application/json")
+            if self.path in (
+                "/connections/add",
+                "/connections/remove",
+                "/connections/ask",
+                "/connections/password",
+            ):
+                length = int(self.headers["Content-Length"])
+                if not 0 < length <= 12288:
+                    raise ValueError("Request body too large.")
+                payload = json.loads(self.rfile.read(length))
+                with query_lock:
+                    if self.path == "/connections/add":
+                        result = connections.add_connection(
+                            payload, persist=bool(payload.get("persist"))
+                        )
+                    elif self.path == "/connections/remove":
+                        result = connections.remove_connection(
+                            payload.get("id", ""), persist=bool(payload.get("persist"))
+                        )
+                    elif self.path == "/connections/password":
+                        result = connections.set_session_password(
+                            payload.get("id", ""), payload.get("password", "")
+                        )
+                    else:
+                        model = payload.get("model", "")
+                        if model not in MODELS:
+                            raise ValueError("Unsupported model")
+                        old = os.environ.get("OLLAMA_MODEL")
+                        try:
+                            os.environ["OLLAMA_MODEL"] = model
+                            result = connections.ask(payload["id"], payload["q"])
+                        finally:
+                            if old is None:
+                                os.environ.pop("OLLAMA_MODEL", None)
+                            else:
+                                os.environ["OLLAMA_MODEL"] = old
                 return self.send(json.dumps(result).encode(), "application/json")
             payload = json.loads(self.rfile.read(min(int(self.headers["Content-Length"]), 12288)))
             if self.path == "/overview":

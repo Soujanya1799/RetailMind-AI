@@ -1,0 +1,5 @@
+# Optional drivers for V2 multiple database connections (item 2).
+# SQLite needs no extra package. Install one MSSQL client:
+pymssql==2.3.2
+# Or, if you prefer ODBC (also requires a system ODBC Driver for SQL Server):
+# pyodbc==5.2.0

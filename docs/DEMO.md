@@ -27,3 +27,12 @@ Open a terminal in the project environment and run `python smoke.py` while the s
 4. Optionally upload a small SQLite file and repeat with column names from the schema panel.
 
 Say: “Same plan → validate → parameterised SQL pipeline as UCI Overview, but the schema comes from the upload. The retail ledger is untouched.”
+
+## V2 Connections (optional add-on)
+
+1. Open http://127.0.0.1:8765/connections (nav: **Connections**).
+2. Select **UCI Online Retail**, ask `Top 5 Country by sum of Quantity`, expand **Inspect SQL**.
+3. Optionally **Add connection** → SQLite path to a second `.sqlite` file, select it, ask using its column names.
+4. For MSSQL, point at a server configured via `.env` / `connections.local.json` (see [V2_CONNECTIONS.md](V2_CONNECTIONS.md)); live server is optional for demos.
+
+Say: “Multiple registered databases, same safety model. Passwords stay in environment variables, not in the repo.”
