@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RetailMind · Memory</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/memory.js"></script>
+    <style>
+      main.dataset {
+        display: block;
+        max-width: 1100px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 18px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel h2 {
+        margin: 0 0 10px;
+      }
+      #mem-list {
+        display: grid;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .mem-row {
+        display: grid;
+        gap: 6px;
+        padding: 10px 12px;
+        background: var(--tint);
+        border-radius: 8px;
+      }
+      .mem-row .meta {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      .mem-row .insight {
+        white-space: pre-wrap;
+        line-height: 1.4;
+        font-size: 14px;
+      }
+      .mem-row .actions {
+        margin-top: 4px;
+      }
+      .hint {
+        color: var(--dim);
+        margin: 8px 0 0;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      #searchbox {
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      #searchbox textarea {
+        width: 100%;
+        min-height: 72px;
+        resize: vertical;
+      }
+      #hits {
+        display: grid;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .hit {
+        padding: 10px 12px;
+        background: var(--tint);
+        border-radius: 8px;
+      }
+      .hit strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="30" height="30" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="#147566" />
+          <path
+            d="M8 23V15M16 23V8M24 23V12"
+            stroke="white"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >RetailMind</strong
+      >
+      <nav>
+        <a href="/">Overview</a><a href="/dataset">Dataset SQL</a
+        ><a href="/connections">Connections</a
+        ><a href="/docs">Documents</a
+        ><a href="/memory" class="active">Memory</a
+        ><a href="/research">EDA &amp; investigations</a
+        ><a href="/predictions">Predictions</a><a href="/reports">Reports</a
+        ><a href="/monitor">Monitor</a>
+      </nav>
+      <button id="theme">◐ Dark</button>
+    </header>
+    <main class="dataset">
+      <small>VERSION 2 · SEMANTIC MEMORY</small>
+      <h1>Long-term memory</h1>
+      <p class="hint">
+        Insights from past Overview, Dataset SQL and Connections answers are
+        embedded locally (hash TF-IDF by default; optional sentence-transformers).
+        New questions retrieve related memories. This is separate from browser
+        chat follow-ups and from Documents RAG.
+      </p>
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Stored memories</h2>
+          <div class="actions">
+            <button id="refresh" type="button">Refresh</button>
+            <button id="clear" type="button">Clear all</button>
+          </div>
+          <p id="limits" class="hint"></p>
+          <p id="status" role="status" class="hint"></p>
+          <div id="mem-list" aria-live="polite"></div>
+        </section>
+        <section class="panel">
+          <h2>2. Retrieve</h2>
+          <form id="searchbox">
+            <label
+              >Probe question
+              <textarea
+                id="q"
+                maxlength="400"
+                placeholder="Which markets drove November sales?"
+              ></textarea
+            ></label>
+            <div class="actions">
+              <button class="primary" id="search">Search memories</button>
+            </div>
+          </form>
+          <div id="hits" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

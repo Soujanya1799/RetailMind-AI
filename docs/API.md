@@ -12,12 +12,13 @@ For IDE agents, the optional **stdio MCP server** (`python mcp_server.py`) expos
 | /config | markets array and default model |
 | /snapshot.json | Precomputed weekly series, risk, segments, flags and item pairs |
 | /metrics | Latest 1,000 local events, benchmark cases and resource readings |
-| /, /dataset, /connections, /docs, /research, /predictions, /reports, /monitor | Browser pages |
+| /, /dataset, /connections, /docs, /memory, /research, /predictions, /reports, /monitor | Browser pages |
 | /sandbox?token=… | Active sandbox session metadata, schema and current auto dashboard |
 | /connections/list | Registered connections (no passwords) |
 | /connections/{id}/schema | Schema inspect for a connection |
 | /connections/{id}/test | Connectivity probe |
 | /docs/list | Ingested documents and RAG store status |
+| /memory/list | Semantic long-term memories and store status |
 
 ## POST requests
 
@@ -38,10 +39,14 @@ For IDE agents, the optional **stdio MCP server** (`python mcp_server.py`) expos
 | /docs/ingest | {"filename":"policy.md","content_b64":"…"} | Add a document to the local vector store. Also accepts `text` or project-relative `path`. |
 | /docs/ask | {"q":"What is the return window for electronics?","model":""} | Retrieve top chunks and answer with citations (`mode` extractive or ollama). |
 | /docs/drop | {"id":"…"} or {"all":true} | Remove one document or clear the store |
+| /memory/search | {"q":"Germany orders early on"} | Ranked recalled insights with scores |
+| /memory/drop | {"id":"…"} or {"all":true} | Remove one memory or clear the store |
+| /memory/clear | {"all":true} | Empty the semantic memory store |
+| /memory/remember | {"q":"…","insight":"…","source":"manual"} | Manual insert (tests / tooling) |
 | /report | {"a":"2011-10","b":"2011-11","market":"","template":"management","ai":false} | Preview, sheet list, page descriptions and a temporary ticket |
 | /report | {"ticket":"replace-with-preview-ticket","ext":"pdf"} | Binary attachment. Also accepts pptx, xlsx and zip. |
 
-Model values are an empty string for rules, qwen2.5:1.5b or qwen2.5:7b. Queries must be 1–400 characters. Retail requests are capped at 12,288 bytes. Sandbox uploads may be larger (base64 of files up to 10 MB). Document uploads may be larger (base64 of files up to 5 MB). Check for an error field even when HTTP status is 200. A clarify field indicates a follow-up is required. Report failures return HTTP 400. Preview tickets expire after 15 minutes or eviction from a six-entry cache. Sandbox sessions expire after one hour. Document RAG persists under `rag_store/` until dropped and never executes SQL.
+Model values are an empty string for rules, qwen2.5:1.5b or qwen2.5:7b. Queries must be 1–400 characters. Retail requests are capped at 12,288 bytes. Sandbox uploads may be larger (base64 of files up to 10 MB). Document uploads may be larger (base64 of files up to 5 MB). Check for an error field even when HTTP status is 200. A clarify field indicates a follow-up is required. Report failures return HTTP 400. Preview tickets expire after 15 minutes or eviction from a six-entry cache. Sandbox sessions expire after one hour. Document RAG persists under `rag_store/` until dropped and never executes SQL. Semantic memory persists under `memory_store/` until cleared. Successful `/chat`, `/ask`, `/sandbox/ask` and `/connections/ask` responses may include `recalled` memories and `memory_stored`.
 
 ## Reproduce a two-turn request
 

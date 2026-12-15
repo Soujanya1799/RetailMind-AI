@@ -11,6 +11,7 @@ retail.zip
 monitor.sqlite*
 retailmind_sandbox_*.db
 rag_store/
+memory_store/
 *.tmp
 *.log
 .vscode/

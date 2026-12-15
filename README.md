@@ -48,6 +48,7 @@ Open **EDA & investigations** to compare October and November 2011. Gross sales 
 | Auto dashboard (V2) | On sandbox upload, profile columns and render KPIs + charts automatically | Same `/dataset` session; Text-to-SQL unchanged; no manual widgets |
 | Connections (V2) | Registry of SQLite files + MSSQL; schema inspect → plan → parameterised SQL | Secrets via `.env` / `password_env`; UCI + `/dataset` upload unchanged |
 | Documents (V2) | Upload PDF/TXT/MD → local vector store → ask with citations | Separate from SQL analytics; offline extractive + optional Ollama |
+| Memory (V2) | Embed past Q&A/SQL insights in local SQLite; retrieve on ask | Separate from browser follow-ups and Document RAG |
 | MCP server (V2) | Local stdio MCP tools for schema, Text-to-SQL, RAG | Optional `mcp` SDK; HTTP UI paths unchanged |
 | Investigations | Sequential LangGraph supervisor, planning, sales, quality, attribution and critic steps | Two complete months, all markets, gross sales |
 | File explorer | Browser-side CSV and first-sheet XLSX aggregation | No LLM access to uploaded files; no server SQL |
@@ -109,6 +110,14 @@ python mcp_server.py
 ```
 
 Add the server to Cursor MCP settings (absolute paths to the project venv and `mcp_server.py`). Full config and tool list: [docs/V2_MCP.md](docs/V2_MCP.md). Tests: `tests/test_mcp.py`.
+
+## Version 2 — item 6: semantic long-term memory
+
+Open [Memory](http://127.0.0.1:8765/memory) after asking a few Overview, Dataset SQL or Connections questions. Past answers are summarised into a **local SQLite** store with embeddings; new questions retrieve related insights (`recalled` on the response). List or clear memories from the UI.
+
+**Defaults are free/local:** hashed TF-IDF embeddings (stdlib). Optional `sentence-transformers` via `memory-requirements.txt` (or the same packages as RAG). Store path: `memory_store/` (gitignored). Does not change Document RAG, MCP, Dataset SQL or Connections behaviour beyond attaching recalled memories to successful asks.
+
+Details: [docs/V2_MEMORY.md](docs/V2_MEMORY.md). Tests: `tests/test_memory.py`.
 
 ## What the benchmark showed
 

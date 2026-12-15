@@ -19,6 +19,15 @@ Use a clean browser profile. Start the app, open the dashboard and check /health
 
 Open a terminal in the project environment and run `python smoke.py` while the server is running. Then show tests/test_conversation.py for independent SQL checks, tests/test_team.py for the withheld-report path, and evaluate.py for the reference aggregation.
 
+## V2 Semantic memory (optional add-on)
+
+1. Open Overview and ask `Monthly orders in Germany` (Offline rules).
+2. Ask a related follow-up such as `How many German orders were there early on?`.
+3. Open http://127.0.0.1:8765/memory — confirm the stored insight and **Search memories**.
+4. Details: [V2_MEMORY.md](V2_MEMORY.md).
+
+Say: “Past SQL answers are embedded locally and recalled on related questions — separate from browser follow-up plans and document RAG.”
+
 ## V2 MCP server (optional add-on)
 
 1. `python -m pip install -r mcp-requirements.txt`
