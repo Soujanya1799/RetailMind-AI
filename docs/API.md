@@ -4,6 +4,8 @@ Base URL `http://127.0.0.1:8765`. POST requests require `Content-Type: applicati
 
 For IDE agents, the optional **stdio MCP server** (`python mcp_server.py`) exposes equivalent tools (`list_connections`, `inspect_schema`, `ask_sql`, `sandbox_load`, `rag_*`, `health`) without changing these HTTP routes. See [V2_MCP.md](V2_MCP.md).
 
+For a machine-readable OpenAPI surface, run the parallel **FastAPI** process (`python api.py`, default `http://127.0.0.1:8766`) and open `/docs`. RAG routes there are `/rag/*` so Swagger can own `/docs`. See [V2_FASTAPI.md](V2_FASTAPI.md). The routes below remain the UI server (`app.py` on port 8765).
+
 ## GET routes
 
 | Route | Response |

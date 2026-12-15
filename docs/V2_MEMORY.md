@@ -52,4 +52,4 @@ OLLAMA_MODEL= RETAIL_MEMORY_FORCE_HASH=1 python -m unittest tests.test_memory -v
 
 ## Out of scope (this item)
 
-FastAPI rewrite, HITL approval flows, authentication and Kannada localisation. MCP tool surface left unchanged.
+HITL approval flows, authentication and Kannada localisation. MCP tool surface left unchanged. FastAPI OpenAPI lives in a parallel process — see [V2_FASTAPI.md](V2_FASTAPI.md).

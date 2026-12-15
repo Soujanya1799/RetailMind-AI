@@ -52,4 +52,4 @@ OLLAMA_MODEL= RETAIL_RAG_FORCE_HASH=1 python -m unittest tests.test_rag -v
 
 ## Out of scope (this item)
 
-MCP tools, long-term conversational memory redesign, FastAPI rewrite, authentication and Kannada localisation.
+HITL approval flows, authentication and Kannada localisation. FastAPI OpenAPI is a separate process (`/rag/*` there) — see [V2_FASTAPI.md](V2_FASTAPI.md).
