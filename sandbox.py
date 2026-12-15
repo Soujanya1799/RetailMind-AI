@@ -23,6 +23,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+import auto_dashboard
+
 MAX_BYTES = 10 * 1024 * 1024
 MAX_ROWS = 50_000
 MAX_COLS = 100
@@ -356,6 +358,8 @@ def _write_session(filename: str, raw: bytes) -> dict:
         schema = inspect_schema(path)
         if not schema["tables"]:
             raise ValueError("No tables were loaded.")
+        default_table = schema["tables"][0]["name"]
+        dashboard = auto_dashboard.build_dashboard(str(path), schema, default_table)
         token = uuid.uuid4().hex
         with _lock:
             _purge_expired()
@@ -365,11 +369,13 @@ def _write_session(filename: str, raw: bytes) -> dict:
                 filename=name,
                 tables=tables,
                 schema=schema,
+                dashboard_table=default_table,
             )
         return dict(
             token=token,
             filename=name,
             schema=schema,
+            dashboard=dashboard,
             limits=dict(
                 max_bytes=MAX_BYTES,
                 max_rows=MAX_ROWS,
@@ -379,7 +385,8 @@ def _write_session(filename: str, raw: bytes) -> dict:
             ),
             note=(
                 "Sandbox is separate from the UCI Online Retail ledger. "
-                "Plans compile to parameterised SELECT only. Sessions expire after one hour."
+                "Plans compile to parameterised SELECT only. Sessions expire after one hour. "
+                "An auto dashboard is built from column roles on load."
             ),
         )
     except Exception:
@@ -422,19 +429,47 @@ def get_session(token: str) -> dict:
         session = _sessions.get(token)
         if not session:
             raise ValueError("Sandbox session not found or expired. Upload a dataset again.")
-        return dict(
-            token=token,
-            filename=session["filename"],
-            schema=session["schema"],
-            created=session["created"],
-            limits=dict(
-                max_bytes=MAX_BYTES,
-                max_rows=MAX_ROWS,
-                max_cols=MAX_COLS,
-                ttl_seconds=TTL_SECONDS,
-                offline=True,
-            ),
-        )
+        path = session["path"]
+        schema = session["schema"]
+        dash_table = session.get("dashboard_table") or schema["tables"][0]["name"]
+        filename = session["filename"]
+        created = session["created"]
+    dashboard = auto_dashboard.build_dashboard(path, schema, dash_table)
+    return dict(
+        token=token,
+        filename=filename,
+        schema=schema,
+        dashboard=dashboard,
+        created=created,
+        limits=dict(
+            max_bytes=MAX_BYTES,
+            max_rows=MAX_ROWS,
+            max_cols=MAX_COLS,
+            ttl_seconds=TTL_SECONDS,
+            offline=True,
+        ),
+    )
+
+
+def dashboard_for(token: str, table: str | None = None) -> dict:
+    """Rebuild auto dashboard for a sandbox session, optionally switching table."""
+    with _lock:
+        _purge_expired()
+        session = _sessions.get(token)
+        if not session:
+            raise ValueError("Sandbox session not found or expired. Upload a dataset again.")
+        path = session["path"]
+        schema = session["schema"]
+        if table:
+            names = {t["name"] for t in schema["tables"]}
+            if table not in names:
+                raise ValueError(f"Unknown table {table!r}.")
+            session["dashboard_table"] = table
+        else:
+            table = session.get("dashboard_table") or schema["tables"][0]["name"]
+        filename = session["filename"]
+    dash = auto_dashboard.build_dashboard(path, schema, table)
+    return dict(token=token, filename=filename, dashboard=dash)
 
 
 def drop_session(token: str) -> dict:

@@ -167,6 +167,17 @@ class SandboxHttp(unittest.TestCase):
         payload = json.loads(req.wfile.getvalue())
         self.assertIn("token", payload)
         self.assertNotIn("error", payload)
+        self.assertIn("dashboard", payload)
+        self.assertEqual(payload["dashboard"]["kpis"][0]["id"], "rows")
+
+        dash_body = json.dumps(
+            {"token": payload["token"], "table": "data"}
+        ).encode()
+        req_dash = Fake("/sandbox/dashboard", dash_body)
+        Handler._process(req_dash)
+        dash_payload = json.loads(req_dash.wfile.getvalue())
+        self.assertEqual(dash_payload["dashboard"]["table"], "data")
+        self.assertTrue(dash_payload["dashboard"]["charts"])
 
         ask_body = json.dumps(
             {"token": payload["token"], "q": "Count rows by Region", "model": ""}

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>RetailMind · Dataset SQL</title>
     <link rel="stylesheet" href="/style.css" />
+    <script defer src="/plot.js"></script>
     <script defer src="/dataset.js"></script>
     <style>
       main.dataset {
@@ -86,6 +87,73 @@
         flex-wrap: wrap;
         align-items: center;
       }
+      #auto-dash {
+        margin-top: 18px;
+      }
+      #auto-dash .dash-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: end;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      #auto-dash .dash-head h2 {
+        margin: 0;
+      }
+      #dash-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      @media (max-width: 900px) {
+        #dash-cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      #dash-cards > div {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 14px 16px;
+        min-width: 0;
+      }
+      #dash-cards > div:first-child {
+        background: #10594f;
+        color: white;
+      }
+      #dash-cards b {
+        display: block;
+        font-size: clamp(16px, 1.4vw, 24px);
+        letter-spacing: -0.5px;
+        margin-top: 6px;
+        overflow-wrap: anywhere;
+      }
+      #dash-cards span {
+        font-size: 12px;
+        opacity: 0.9;
+      }
+      #dash-charts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+      #dash-charts .chart-panel h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+      #dash-charts .chart-box {
+        height: 240px;
+      }
+      #profile-roles {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--dim);
+      }
+      #profile-roles code {
+        font-size: 12px;
+      }
     </style>
   </head>
   <body>
@@ -114,9 +182,10 @@
       <small>VERSION 2 · ARBITRARY DATASET</small>
       <h1>Dataset Text-to-SQL</h1>
       <p class="hint">
-        Upload CSV, SQLite or XLSX into a temporary sandbox. Questions use the
-        same structured plan → validate → parameterised SQL path as UCI Overview,
-        against <em>your</em> schema. The UCI ledger is untouched.
+        Upload CSV, SQLite or XLSX into a temporary sandbox. An auto dashboard
+        profiles columns and suggests KPIs and charts immediately. Questions use
+        the same structured plan → validate → parameterised SQL path as UCI
+        Overview, against <em>your</em> schema. The UCI ledger is untouched.
       </p>
       <div class="grid">
         <section class="panel">
@@ -168,6 +237,21 @@
           <div id="sql" hidden></div>
         </section>
       </div>
+      <section id="auto-dash" class="panel" hidden>
+        <div class="dash-head">
+          <div>
+            <h2>3. Auto dashboard</h2>
+            <p class="hint" id="dash-note" style="margin: 6px 0 0"></p>
+          </div>
+          <label
+            >Table
+            <select id="dash-table" aria-label="Dashboard table"></select
+          ></label>
+        </div>
+        <div id="dash-cards"></div>
+        <p id="profile-roles"></p>
+        <div id="dash-charts"></div>
+      </section>
     </main>
   </body>
 </html>

@@ -226,7 +226,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(json.dumps(dict(error=str(e))).encode())
                 return
         try:
-            if self.path in ("/sandbox/load", "/sandbox/ask", "/sandbox/drop"):
+            if self.path in (
+                "/sandbox/load",
+                "/sandbox/ask",
+                "/sandbox/drop",
+                "/sandbox/dashboard",
+            ):
                 length = int(self.headers["Content-Length"])
                 # Uploads may be larger (base64 of up to 10 MB).
                 limit = sandbox.MAX_BYTES * 2 + 65536 if self.path == "/sandbox/load" else 12288
@@ -263,6 +268,11 @@ class Handler(BaseHTTPRequestHandler):
                                 os.environ.pop("OLLAMA_MODEL", None)
                             else:
                                 os.environ["OLLAMA_MODEL"] = old
+                    elif self.path == "/sandbox/dashboard":
+                        result = sandbox.dashboard_for(
+                            payload.get("token", ""),
+                            payload.get("table"),
+                        )
                     else:
                         result = sandbox.drop_session(payload.get("token", ""))
                 return self.send(json.dumps(result).encode(), "application/json")
