@@ -13,7 +13,7 @@ Open `/docs`. Upload business documents (PDF, TXT, Markdown and a few text-like 
 ## How it works
 
 1. **Ingest** — decode UTF-8 text (or PDF via optional `pypdf`), chunk on paragraph boundaries (~700 characters with overlap), embed, and append to the store under `rag_store/` (configurable via `RETAIL_RAG_DIR`).
-2. **Embed** — default **hash TF-IDF** vectors (numpy only, no download). If `sentence-transformers` is installed and `RETAIL_RAG_FORCE_HASH` is unset, MiniLM embeddings are used. Vector search uses **FAISS** when available, otherwise numpy cosine / inner product on L2-normalised vectors.
+2. **Embed** — default **hash TF-IDF** vectors (stdlib only, no download). If `sentence-transformers` is installed and `RETAIL_RAG_FORCE_HASH` is unset, MiniLM embeddings are used. Vector search uses **FAISS** when available, otherwise pure-Python inner product on L2-normalised vectors.
 3. **Ask** — retrieve top-k chunks (default 5). With `OLLAMA_MODEL` set, Qwen generates an answer that must cite passage numbers; on failure or offline mode, an **extractive** answer is built from overlapping sentences and tagged `[1]`, `[2]`, …
 
 ## Limits

@@ -1,5 +1,5 @@
 # Optional enhancements for V2 document RAG (item 4).
-# Defaults work with numpy only (already used by the training/analytics stack).
+# Defaults work with the Python stdlib only (no numpy required).
 # Install any subset you need:
 pypdf==5.4.0
 # sentence-transformers==3.4.1

@@ -1,6 +1,6 @@
 # RetailMind | Version 2 • Document RAG (item 4)
 
-Open `/docs`. Upload PDF, TXT or Markdown into a local vector store and ask questions with citations. Defaults use hashed TF-IDF embeddings (numpy); optional sentence-transformers, FAISS and pypdf are in `rag-requirements.txt`. Offline extractive answers work without Ollama; Qwen generation falls back when the model is unreachable. Separate from UCI SQL, `/dataset` and `/connections`. Limits: 5 MB, 24 documents, 2,500 chunks. Details: [V2_RAG.md](V2_RAG.md). Tests: `tests/test_rag.py`.
+Open `/docs`. Upload PDF, TXT or Markdown into a local vector store and ask questions with citations. Defaults use hashed TF-IDF embeddings (stdlib); optional sentence-transformers, FAISS and pypdf are in `rag-requirements.txt`. Offline extractive answers work without Ollama; Qwen generation falls back when the model is unreachable. Separate from UCI SQL, `/dataset` and `/connections`. Limits: 5 MB, 24 documents, 2,500 chunks. Details: [V2_RAG.md](V2_RAG.md). Tests: `tests/test_rag.py`.
 
 # RetailMind | Version 2 • Dataset SQL (item 1)
 

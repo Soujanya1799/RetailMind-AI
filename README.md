@@ -94,7 +94,7 @@ Open [Documents](http://127.0.0.1:8765/docs) after starting the app. Upload PDF,
 2. Ask with **Offline extractive** (default) or a local Qwen model. Example: `What is the return window for electronics?`
 3. Review numbered citations and excerpts under the answer.
 
-**Defaults are free/local:** hashed TF-IDF embeddings with numpy (no model download). Optional `sentence-transformers`, FAISS and `pypdf` are listed in `rag-requirements.txt`. Ollama generation falls back to extractive answers when unavailable. The store lives in `rag_store/` (gitignored) and never touches `retail.db`, Dataset SQL or Connections.
+**Defaults are free/local:** hashed TF-IDF embeddings in pure Python (no model download, no numpy required). Optional `sentence-transformers`, FAISS and `pypdf` are listed in `rag-requirements.txt`. Ollama generation falls back to extractive answers when unavailable. The store lives in `rag_store/` (gitignored) and never touches `retail.db`, Dataset SQL or Connections.
 
 Details: [docs/V2_RAG.md](docs/V2_RAG.md). Tests: `tests/test_rag.py`.
 

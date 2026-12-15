@@ -2,9 +2,10 @@
 
 Ingest PDF / TXT / MD into a local vector store. Retrieve top chunks and
 answer with citations. Default embeddings are a lightweight hashed TF-IDF
-(numpy only). Optional sentence-transformers, FAISS and pypdf improve quality
-when installed (see rag-requirements.txt). Generation uses Ollama when
-OLLAMA_MODEL is set; otherwise an extractive offline answer is returned.
+(stdlib only — no numpy required). Optional sentence-transformers, FAISS and
+pypdf improve quality when installed (see rag-requirements.txt). Generation
+uses Ollama when OLLAMA_MODEL is set; otherwise an extractive offline answer
+is returned.
 """
 
 from __future__ import annotations
@@ -15,14 +16,13 @@ import json
 import math
 import os
 import re
+import struct
 import threading
 import time
 import urllib.request
 import uuid
 from pathlib import Path
 from typing import Any
-
-import numpy as np
 
 # --- Limits (document RAG only; SQL sandboxes are unchanged) -----------------
 MAX_BYTES = 5 * 1024 * 1024
@@ -35,6 +35,7 @@ CHUNK_OVERLAP = 100
 DEFAULT_TOP_K = 5
 MAX_TOP_K = 12
 MAX_QUERY = 400
+EMBED_DIM = 384
 STORE_DIR = Path(os.getenv("RETAIL_RAG_DIR", "rag_store"))
 ALLOWED_EXT = {".txt", ".md", ".markdown", ".pdf", ".csv", ".json", ".log"}
 
@@ -46,7 +47,7 @@ HELP = (
 _lock = threading.RLock()
 _docs: dict[str, dict[str, Any]] = {}
 _chunks: list[dict[str, Any]] = []
-_matrix: np.ndarray | None = None  # shape (n_chunks, dim), L2-normalised
+_matrix: list[list[float]] = []  # L2-normalised row vectors
 _embedder_name = "hash-tfidf"
 _faiss_index = None
 _loaded = False
@@ -56,9 +57,9 @@ def _tokenise(text: str) -> list[str]:
     return re.findall(r"[a-z0-9][a-z0-9'_-]{1,40}", text.lower())
 
 
-def _hash_embed(text: str, dim: int = 384) -> np.ndarray:
+def _hash_embed(text: str, dim: int = EMBED_DIM) -> list[float]:
     """Lightweight local embedding: hashed unigram/bigram TF with L2 norm."""
-    vec = np.zeros(dim, dtype=np.float32)
+    vec = [0.0] * dim
     toks = _tokenise(text)
     if not toks:
         return vec
@@ -69,20 +70,24 @@ def _hash_embed(text: str, dim: int = 384) -> np.ndarray:
             big = tok + "_" + toks[i + 1]
             df[big] = df.get(big, 0.0) + 0.6
     n = float(len(toks))
+    scale = math.sqrt(1.0 + n / 40.0)
     for term, count in df.items():
         h = int(hashlib.md5(term.encode()).hexdigest(), 16)
         idx = h % dim
         sign = 1.0 if (h >> 8) & 1 else -1.0
         tf = 1.0 + math.log(count)
-        # Mild length normalisation via average freq.
-        vec[idx] += sign * tf / math.sqrt(1.0 + n / 40.0)
-    norm = float(np.linalg.norm(vec))
+        vec[idx] += sign * tf / scale
+    norm = math.sqrt(sum(v * v for v in vec))
     if norm > 0:
-        vec /= norm
+        vec = [v / norm for v in vec]
     return vec
 
 
-def _st_embed_batch(texts: list[str]) -> np.ndarray | None:
+def _dot(a: list[float], b: list[float]) -> float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+def _st_embed_batch(texts: list[str]) -> list[list[float]] | None:
     try:
         from sentence_transformers import SentenceTransformer  # type: ignore
     except Exception:
@@ -90,33 +95,39 @@ def _st_embed_batch(texts: list[str]) -> np.ndarray | None:
     global _embedder_name
     model_name = os.getenv("RETAIL_RAG_ST_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
     model = SentenceTransformer(model_name)
-    arr = np.asarray(model.encode(texts, normalize_embeddings=True), dtype=np.float32)
+    encoded = model.encode(texts, normalize_embeddings=True)
     _embedder_name = f"sentence-transformers:{model_name}"
-    return arr
+    return [[float(x) for x in row] for row in encoded]
 
 
-def _embed_texts(texts: list[str]) -> np.ndarray:
+def _embed_texts(texts: list[str]) -> list[list[float]]:
     if not texts:
-        return np.zeros((0, 384), dtype=np.float32)
+        return []
     if os.getenv("RETAIL_RAG_FORCE_HASH", "").strip() not in ("1", "true", "yes"):
         st = _st_embed_batch(texts)
         if st is not None:
             return st
     global _embedder_name
     _embedder_name = "hash-tfidf"
-    return np.vstack([_hash_embed(t) for t in texts])
+    return [_hash_embed(t) for t in texts]
+
+
+def _vector_backend() -> str:
+    return "faiss" if _faiss_index is not None else "python"
 
 
 def _rebuild_faiss() -> None:
     global _faiss_index
     _faiss_index = None
-    if _matrix is None or _matrix.shape[0] == 0:
+    if not _matrix:
         return
     try:
+        import numpy as np  # type: ignore
         import faiss  # type: ignore
 
-        index = faiss.IndexFlatIP(_matrix.shape[1])
-        index.add(np.ascontiguousarray(_matrix))
+        arr = np.asarray(_matrix, dtype=np.float32)
+        index = faiss.IndexFlatIP(arr.shape[1])
+        index.add(np.ascontiguousarray(arr))
         _faiss_index = index
     except Exception:
         _faiss_index = None
@@ -128,8 +139,35 @@ def _store_paths() -> dict[str, Path]:
         "root": root,
         "meta": root / "meta.json",
         "chunks": root / "chunks.jsonl",
-        "vectors": root / "vectors.npy",
+        "vectors": root / "vectors.bin",
+        "legacy_npy": root / "vectors.npy",
     }
+
+
+def _save_vectors(path: Path, matrix: list[list[float]]) -> None:
+    rows = len(matrix)
+    cols = len(matrix[0]) if matrix else 0
+    with path.open("wb") as fh:
+        fh.write(struct.pack("<II", rows, cols))
+        for row in matrix:
+            fh.write(struct.pack(f"<{cols}f", *row))
+
+
+def _load_vectors(path: Path) -> list[list[float]]:
+    data = path.read_bytes()
+    if len(data) < 8:
+        raise ValueError("vector file too short")
+    rows, cols = struct.unpack_from("<II", data, 0)
+    expect = 8 + rows * cols * 4
+    if len(data) != expect:
+        raise ValueError("vector file size mismatch")
+    out: list[list[float]] = []
+    offset = 8
+    for _ in range(rows):
+        vals = struct.unpack_from(f"<{cols}f", data, offset)
+        out.append(list(vals))
+        offset += cols * 4
+    return out
 
 
 def _persist() -> None:
@@ -144,10 +182,12 @@ def _persist() -> None:
     with paths["chunks"].open("w", encoding="utf-8") as fh:
         for chunk in _chunks:
             fh.write(json.dumps(chunk, ensure_ascii=False) + "\n")
-    if _matrix is not None and _matrix.shape[0]:
-        np.save(paths["vectors"], _matrix)
+    if _matrix:
+        _save_vectors(paths["vectors"], _matrix)
     elif paths["vectors"].exists():
         paths["vectors"].unlink()
+    if paths["legacy_npy"].exists():
+        paths["legacy_npy"].unlink()
 
 
 def _load_store() -> None:
@@ -157,7 +197,7 @@ def _load_store() -> None:
     paths = _store_paths()
     _docs = {}
     _chunks = []
-    _matrix = None
+    _matrix = []
     if paths["meta"].is_file() and paths["chunks"].is_file():
         try:
             meta = json.loads(paths["meta"].read_text(encoding="utf-8"))
@@ -166,9 +206,8 @@ def _load_store() -> None:
             lines = paths["chunks"].read_text(encoding="utf-8").splitlines()
             _chunks = [json.loads(line) for line in lines if line.strip()]
             if paths["vectors"].is_file() and _chunks:
-                _matrix = np.load(paths["vectors"])
-                if _matrix.shape[0] != len(_chunks):
-                    # Rebuild if out of sync.
+                _matrix = _load_vectors(paths["vectors"])
+                if len(_matrix) != len(_chunks):
                     _matrix = _embed_texts([c["text"] for c in _chunks])
                     _persist()
             elif _chunks:
@@ -177,7 +216,7 @@ def _load_store() -> None:
         except Exception:
             _docs = {}
             _chunks = []
-            _matrix = None
+            _matrix = []
     _rebuild_faiss()
     _loaded = True
 
@@ -188,7 +227,7 @@ def reset_store(*, persist: bool = True) -> dict[str, Any]:
     with _lock:
         _docs = {}
         _chunks = []
-        _matrix = None
+        _matrix = []
         _faiss_index = None
         _loaded = True
         if persist:
@@ -207,7 +246,7 @@ def status() -> dict[str, Any]:
             "documents": len(_docs),
             "chunks": len(_chunks),
             "embedder": _embedder_name,
-            "vector_backend": "faiss" if _faiss_index is not None else "numpy",
+            "vector_backend": _vector_backend(),
             "store_dir": str(STORE_DIR),
             "limits": {
                 "max_bytes": MAX_BYTES,
@@ -348,14 +387,14 @@ def ingest_bytes(filename: str, raw: bytes) -> dict[str, Any]:
                     "chars": len(chunk),
                 }
             )
-        if _matrix is None or _matrix.shape[0] == 0:
+        if not _matrix:
             _matrix = vectors
         else:
-            if _matrix.shape[1] != vectors.shape[1]:
+            if vectors and _matrix and len(_matrix[0]) != len(vectors[0]):
                 # Embedder changed — rebuild everything with the current embedder.
                 _matrix = _embed_texts([c["text"] for c in _chunks])
             else:
-                _matrix = np.vstack([_matrix, vectors])
+                _matrix.extend(vectors)
         info = {
             "id": doc_id,
             "filename": Path(filename).name[:180],
@@ -371,7 +410,7 @@ def ingest_bytes(filename: str, raw: bytes) -> dict[str, Any]:
         return {
             "document": info,
             "embedder": _embedder_name,
-            "vector_backend": "faiss" if _faiss_index is not None else "numpy",
+            "vector_backend": _vector_backend(),
             "store": {"documents": len(_docs), "chunks": len(_chunks)},
             "help": HELP,
         }
@@ -405,10 +444,7 @@ def drop_document(doc_id: str) -> dict[str, Any]:
         global _chunks, _matrix
         keep_idx = [i for i, c in enumerate(_chunks) if c["doc_id"] != doc_id]
         _chunks = [_chunks[i] for i in keep_idx]
-        if _matrix is not None and keep_idx:
-            _matrix = _matrix[keep_idx]
-        else:
-            _matrix = None if not keep_idx else _matrix
+        _matrix = [_matrix[i] for i in keep_idx] if keep_idx and _matrix else []
         del _docs[doc_id]
         _rebuild_faiss()
         _persist()
@@ -417,16 +453,25 @@ def drop_document(doc_id: str) -> dict[str, Any]:
 
 def _search(query: str, top_k: int) -> list[dict[str, Any]]:
     _load_store()
-    if not _chunks or _matrix is None or _matrix.shape[0] == 0:
+    if not _chunks or not _matrix:
         raise ValueError("No documents ingested yet. Upload a PDF, TXT or MD file first.")
     qv = _embed_texts([query])[0]
     if _faiss_index is not None:
-        scores, idxs = _faiss_index.search(np.ascontiguousarray(qv.reshape(1, -1)), top_k)
-        pairs = [(int(i), float(s)) for i, s in zip(idxs[0], scores[0]) if i >= 0]
+        try:
+            import numpy as np  # type: ignore
+
+            scores, idxs = _faiss_index.search(
+                np.ascontiguousarray(np.asarray([qv], dtype=np.float32)), top_k
+            )
+            pairs = [(int(i), float(s)) for i, s in zip(idxs[0], scores[0]) if i >= 0]
+        except Exception:
+            pairs = []
     else:
-        sims = _matrix @ qv
-        order = np.argsort(-sims)[:top_k]
-        pairs = [(int(i), float(sims[i])) for i in order]
+        pairs = []
+    if not pairs:
+        scored = [(i, _dot(row, qv)) for i, row in enumerate(_matrix)]
+        scored.sort(key=lambda x: (-x[1], x[0]))
+        pairs = scored[:top_k]
     hits: list[dict[str, Any]] = []
     for rank, (idx, score) in enumerate(pairs, start=1):
         chunk = _chunks[idx]
@@ -555,7 +600,7 @@ def ask(query: str, *, top_k: int | None = None) -> dict[str, Any]:
             "citations": citations,
             "chunks": hits,
             "embedder": _embedder_name,
-            "vector_backend": "faiss" if _faiss_index is not None else "numpy",
+            "vector_backend": _vector_backend(),
             "note": (
                 "Retrieved from uploaded business documents only — not from retail.db "
                 "or Dataset SQL. Citations refer to passage numbers in the answer."
