@@ -1,0 +1,29 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
+
+# Large / regenerable data artefacts
+Online Retail.xlsx
+Online Retail.xls
+*.xlsx
+!docs/**
+data/retail.db
+data/*.db
+exports/
+reports/out/
+*.pdf
+tmp/
+.cache/

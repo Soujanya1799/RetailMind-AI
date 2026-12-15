@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>RetailMind AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+  <div class="atmosphere"></div>
+  <header class="hero">
+    <p class="brand">RetailMind AI</p>
+    <h1>Ask retail questions in plain English.</h1>
+    <p class="lede">Autonomous multi-agent analyst over the UCI Online Retail dataset — Text-to-SQL, EDA, forecasts, and reports. Works offline without paid APIs.</p>
+    <div class="cta-row">
+      <span class="pill">v{{ version }}</span>
+      <span class="pill {% if llm_available %}ok{% else %}muted{% endif %}">
+        LLM {% if llm_available %}ready{% else %}offline (rules){% endif %}
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <section class="ask-panel">
+      <label for="question">Your question</label>
+      <textarea id="question" rows="3" placeholder="Why did sales change from October to November 2011?"></textarea>
+      <div class="controls">
+        <label class="check"><input type="checkbox" id="useAgents" checked/> Multi-agent</label>
+        <label class="check"><input type="checkbox" id="preferLlm"/> Prefer Ollama LLM</label>
+        <button id="askBtn" type="button">Analyse</button>
+        <button id="exportBtn" type="button" class="ghost">Export HTML</button>
+        <button id="csvBtn" type="button" class="ghost">CSV</button>
+      </div>
+      <div class="shortcuts">
+        <button type="button" data-q="Why did sales change from October to November 2011? Which countries and products drove it?">Oct→Nov 2011</button>
+        <button type="button" data-q="Top 10 inactive customers as of 2011-12-09">Inactive customers</button>
+        <button type="button" data-q="Show me the top 5 products in France in November 2011 by sales">France Nov 2011</button>
+        <button type="button" data-q="Monthly sales trend for United Kingdom">UK monthly trend</button>
+        <button type="button" data-q="Forecast sales for the next 3 months">Forecast</button>
+        <button type="button" data-q="Find anomalous sales months">Anomalies</button>
+        <button type="button" data-q="Run exploratory data analysis and data quality profile">EDA</button>
+      </div>
+    </section>
+
+    <section class="results">
+      <div id="status" class="status">Ready.</div>
+      <article class="block">
+        <h2>Executive summary</h2>
+        <p id="summary">Ask a question to begin.</p>
+      </article>
+      <article class="block">
+        <h2>Chart</h2>
+        <div id="chart" class="chart"></div>
+      </article>
+      <div class="grid">
+        <article class="block">
+          <h2>Plan</h2>
+          <pre id="plan"></pre>
+        </article>
+        <article class="block">
+          <h2>Findings</h2>
+          <ul id="findings"></ul>
+        </article>
+      </div>
+      <article class="block">
+        <h2>Rows</h2>
+        <pre id="rows"></pre>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Dataset: UCI Online Retail (CC BY 4.0). Core path uses a rule planner — Ollama/Qwen is optional.</p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

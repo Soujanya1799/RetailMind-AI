@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Verify data checksum
+        run: sha256sum -c data/CHECKSUMS.sha256
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Prepare database
+        run: python scripts/prepare_data.py --decompress-only
+
+      - name: Run tests
+        env:
+          RETAILMIND_USE_LLM: never
+        run: pytest -q
+
+      - name: Planner benchmark
+        env:
+          RETAILMIND_USE_LLM: never
+        run: python -m retailmind.eval.benchmark
