@@ -47,6 +47,7 @@ Open **EDA & investigations** to compare October and November 2011. Gross sales 
 | Dataset SQL (V2) | Upload CSV / SQLite / XLSX → sandbox schema inspect → plan → parameterised SQL | Separate from UCI ledger; single-table aggregates; session TTL 1 hour |
 | Auto dashboard (V2) | On sandbox upload, profile columns and render KPIs + charts automatically | Same `/dataset` session; Text-to-SQL unchanged; no manual widgets |
 | Connections (V2) | Registry of SQLite files + MSSQL; schema inspect → plan → parameterised SQL | Secrets via `.env` / `password_env`; UCI + `/dataset` upload unchanged |
+| Documents (V2) | Upload PDF/TXT/MD → local vector store → ask with citations | Separate from SQL analytics; offline extractive + optional Ollama |
 | Investigations | Sequential LangGraph supervisor, planning, sales, quality, attribution and critic steps | Two complete months, all markets, gross sales |
 | File explorer | Browser-side CSV and first-sheet XLSX aggregation | No LLM access to uploaded files; no server SQL |
 | Predictions | Time-based evaluation, segmentation, risk scoring, anomalies and basket pairs | Precomputed historical scenarios |
@@ -85,6 +86,18 @@ After a successful load on [Dataset SQL](http://127.0.0.1:8765/dataset), RetailM
 
 Details: [docs/V2_AUTO_DASHBOARD.md](docs/V2_AUTO_DASHBOARD.md). Tests: `tests/test_auto_dashboard.py`.
 
+## Version 2 — item 4: RAG over business documents
+
+Open [Documents](http://127.0.0.1:8765/docs) after starting the app. Upload PDF, TXT or Markdown into a **local** vector store and ask questions with cited passages.
+
+1. Click **Use sample policy** (or upload your own handbook / policy file).
+2. Ask with **Offline extractive** (default) or a local Qwen model. Example: `What is the return window for electronics?`
+3. Review numbered citations and excerpts under the answer.
+
+**Defaults are free/local:** hashed TF-IDF embeddings in pure Python (no model download, no numpy required). Optional `sentence-transformers`, FAISS and `pypdf` are listed in `rag-requirements.txt`. Ollama generation falls back to extractive answers when unavailable. The store lives in `rag_store/` (gitignored) and never touches `retail.db`, Dataset SQL or Connections.
+
+Details: [docs/V2_RAG.md](docs/V2_RAG.md). Tests: `tests/test_rag.py`.
+
 ## What the benchmark showed
 
 | Method | Exact initial plans | Correct final answers | Median seconds |
@@ -115,6 +128,7 @@ The 50-question benchmark and the eight-case comparison are separate. To rerun m
 | sandbox.py, web/dataset.* | V2 arbitrary-dataset load, schema inspect and Text-to-SQL |
 | auto_dashboard.py | V2 upload profiling, KPI/chart inference for `/dataset` |
 | connections.py, web/connections.* | V2 multi-DB registry (SQLite + MSSQL), schema inspect and Text-to-SQL |
+| rag.py, web/docs.* | V2 document ingest, local vectors, ask with citations |
 | team.py, conversation.py, eda.py | Investigation workflow, context and statistics |
 | train.py, insights.py, snapshot.json | Training and saved predictions |
 | reports.py, report_api.py | Report composition, preview and downloads |

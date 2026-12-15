@@ -19,6 +19,16 @@ Use a clean browser profile. Start the app, open the dashboard and check /health
 
 Open a terminal in the project environment and run `python smoke.py` while the server is running. Then show tests/test_conversation.py for independent SQL checks, tests/test_team.py for the withheld-report path, and evaluate.py for the reference aggregation.
 
+## V2 Document RAG (optional add-on)
+
+1. Open http://127.0.0.1:8765/docs (nav: **Documents**).
+2. Click **Use sample policy**.
+3. Ask `What is the return window for electronics?` with **Offline extractive**.
+4. Show the **14 days** answer and numbered citation excerpts.
+5. Details: [V2_RAG.md](V2_RAG.md).
+
+Say: “This retrieves passages from uploaded handbooks — not SQL against the retail ledger.”
+
 ## V2 Auto dashboard (optional add-on)
 
 1. Open `/dataset` and click **Use sample.csv**.

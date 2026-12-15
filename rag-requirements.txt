@@ -1,0 +1,6 @@
+# Optional enhancements for V2 document RAG (item 4).
+# Defaults work with the Python stdlib only (no numpy required).
+# Install any subset you need:
+pypdf==5.4.0
+# sentence-transformers==3.4.1
+# faiss-cpu==1.10.0
